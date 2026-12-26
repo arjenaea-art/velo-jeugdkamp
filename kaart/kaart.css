@@ -1,0 +1,90 @@
+/* Tabblad Kaart: 3D-kampterrein met activiteiten per plek. Alles hangt onder #p-kaart, zodat de rest van de app niet meedoet. */
+body.kaartaan{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.kaartaan main{display:none}.kaartaan header{flex:none}
+.kaartaan header .titel,.kaartaan header .teller{display:none}
+.kaartaan header .wrap{padding-top:8px;padding-bottom:8px;width:100%}
+.kaartaan .merk img{height:38px}
+#p-kaart p,#p-kaart h2,#p-kaart h3{margin:0}
+#p-kaart{flex:1;min-height:0;display:flex;flex-direction:column;isolation:isolate}
+@media(min-width:900px){body.kaartaan{padding-bottom:0}.kaartaan nav{flex:none}}
+#p-kaart #dagen{display:flex;gap:3px;overflow-x:auto;padding:8px 10px;background:var(--diep);flex:none;scrollbar-width:none}
+#p-kaart #dagen::-webkit-scrollbar{display:none}
+#p-kaart #dagen button{flex:1 0 auto;min-height:44px;padding:0 7px;border-radius:10px;color:#cfe5d4;font-weight:600;font-size:15px;text-align:center;white-space:nowrap}
+#p-kaart #dagen button[aria-pressed=true]{background:var(--geel);color:var(--inkt)}
+#p-kaart #vlak{flex:1;display:flex;flex-direction:column;min-height:0}
+#p-kaart #kaart{flex:1;position:relative;overflow:hidden;min-height:0;background:linear-gradient(#bfe1f2,#e4f1e7 75%);transition:background .6s;touch-action:none;user-select:none;-webkit-user-select:none}
+#p-kaart #kaart.avond{background:linear-gradient(#0c1536,#27407f)}
+#p-kaart #kaart canvas{display:block;position:absolute;inset:0;outline:0}
+#p-kaart #laden{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:600;padding:24px}
+#p-kaart #lagen{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#p-kaart .bord,#p-kaart .pin,#p-kaart .hier{position:absolute;left:0;top:0;pointer-events:auto;will-change:transform}
+#p-kaart .bord{display:flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:9px;background:var(--wit);font:700 14px/1 var(--kop);white-space:nowrap;box-shadow:0 2px 0 rgba(20,24,26,.28)}
+#p-kaart .bord::before{content:"";position:absolute;inset:-7px -3px}
+#p-kaart .bord span{display:flex;gap:2px;margin-right:-6px}
+#p-kaart .bord i{width:22px;height:22px;border-radius:6px;color:#fff;display:grid;place-items:center;font:700 13px/1 var(--tekst)}
+#p-kaart .bord i svg{width:14px;height:14px}
+@media(max-width:600px){
+#p-kaart .bord{height:27px;padding:0 8px;font-size:13px;gap:5px;border-radius:8px}
+#p-kaart .bord::before{inset:-8px -2px}
+#p-kaart .bord span{margin-right:-4px}
+#p-kaart .bord i{width:19px;height:19px;border-radius:5px}
+#p-kaart .bord i svg{width:13px;height:13px}
+}
+#p-kaart .pin{width:34px;height:34px;display:grid;justify-items:center}
+#p-kaart .pin i{width:34px;height:34px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--k);border:2.500px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:-2px 2px 0 rgba(20,24,26,.25)}
+#p-kaart .pin svg{width:18px;height:18px;transform:rotate(45deg)}
+#p-kaart .pin span{position:absolute;top:37px;background:rgba(20,24,26,.86);color:#fff;font-size:13px;font-weight:600;line-height:1.2;padding:3px 7px;border-radius:6px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#p-kaart .pin.nieuw i{animation:plof .55s cubic-bezier(.3,1.6,.6,1)}
+@keyframes plof{from{transform:translateY(-60px) rotate(-45deg) scale(.4)}}
+#p-kaart .hier{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;background:var(--rood);color:#fff;border-radius:10px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 2px 0 rgba(20,24,26,.3)}
+#p-kaart .hier::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:var(--rood)}
+#p-kaart #lagen.door>*{pointer-events:none;opacity:.55}
+#p-kaart #knoppen{position:absolute;right:10px;top:10px;display:grid;gap:8px}
+#p-kaart #knoppen button{width:44px;height:44px;border-radius:12px;background:var(--wit);display:grid;place-items:center;box-shadow:0 2px 0 rgba(20,24,26,.2)}
+#p-kaart #knoppen button[aria-pressed=true]{background:var(--geel)}
+#p-kaart #balk{position:absolute;left:10px;right:64px;top:10px;background:var(--inkt);color:#fff;border-radius:12px;padding:6px 6px 6px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+#p-kaart #balk button{flex:none;min-height:44px;padding:0 12px;text-decoration:underline}
+#p-kaart #paneel{flex:none;height:43%;background:var(--wit);display:flex;flex-direction:column;border-radius:18px 18px 0 0;margin-top:-16px;position:relative;z-index:2;transition:height .28s cubic-bezier(.2,.8,.3,1)}
+#p-kaart #paneel.hoog{height:78%}
+#p-kaart #paneel.dicht{height:72px}
+#p-kaart #paneel.sleept{transition:none}
+#p-kaart #greep,#p-kaart #paneel .kopr{touch-action:none}
+#p-kaart #greep{cursor:grab;flex:none;height:24px;display:grid;place-items:center;width:100%}
+#p-kaart #greep::before{content:"";width:44px;height:5px;border-radius:9px;background:#c3cac2}
+#p-kaart #inhoud{overflow-y:auto;padding:2px 16px 26px;display:flex;flex-direction:column;gap:16px;flex:1;overscroll-behavior:contain}
+@media(max-width:899px){
+#p-kaart .dicht #inhoud{overflow:hidden}
+#p-kaart .dicht .kopr{min-height:44px}
+#p-kaart .dicht .kopr p{display:none}
+}
+@media(min-width:900px){
+#p-kaart #vlak{flex-direction:row}
+#p-kaart #paneel,#p-kaart #paneel.hoog,#p-kaart #paneel.dicht{width:390px;height:auto!important;margin:0;border-radius:0}
+#p-kaart #greep{display:none}
+#p-kaart #inhoud{padding:20px 20px 40px}
+}
+#p-kaart #inhoud>*{flex:none}
+#p-kaart .kopr{display:flex;align-items:center;gap:10px}
+#p-kaart .kopr>div{flex:1}
+#p-kaart .kopr h2{font-weight:800;font-size:22px}
+#p-kaart .rond{width:44px;height:44px;border-radius:50%;background:var(--zacht2);display:grid;place-items:center;flex:none}
+#p-kaart .rijen{list-style:none;margin:0;padding:0}
+#p-kaart .rijen button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:54px;padding:7px 0;border-bottom:1px solid var(--lijn)}
+#p-kaart .rijen b{font-weight:600;display:block;line-height:1.3}
+#p-kaart .rijen small{font-size:14px;color:var(--gedempt);display:block;line-height:1.3}
+#p-kaart .rijen i{width:34px;height:34px;border-radius:10px;background:var(--k,var(--tint-groen));color:var(--kk,#fff);display:grid;place-items:center}
+#p-kaart .rijen i svg{width:19px;height:19px}
+#p-kaart .rijen strong{font:800 19px/1 var(--kop)}
+#p-kaart .rijen .nul{color:#a3aaa4}
+#p-kaart .chips{display:flex;flex-wrap:wrap;gap:8px}
+#p-kaart .blok h3{font-weight:800;font-size:17px;margin-bottom:8px}
+#p-kaart .let{background:#fdf1d0;border-radius:10px;padding:10px 12px;font-size:15px}
+#p-kaart .kamers{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1.5px solid var(--lijn);border-radius:10px;overflow:hidden}
+#p-kaart .kamers button{min-height:44px;text-align:center;font-weight:600;font-size:15px}
+#p-kaart .kamers button+button{border-left:1.5px solid var(--lijn)}
+#p-kaart .kamers [aria-pressed=true]{background:var(--groen);color:#fff}
+#p-kaart .chip,#d-act .chip{display:inline-flex;align-items:center;gap:7px;padding:0 14px}
+#p-kaart .chip svg,#d-act .chip svg{width:18px;height:18px;color:var(--k)}
+#d-act .chip[aria-pressed=true]{background:var(--k,var(--groen));border-color:var(--k,var(--groen))}#d-act .chip[aria-pressed=true] svg{color:#fff}
+#d-act select{width:100%;border:1.5px solid #c9cec7;border-radius:10px;padding:10px 13px;background:var(--wit);min-height:48px;font-size:16px;color:inherit}
+#d-act .twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}#d-act #f-kop{outline:0}

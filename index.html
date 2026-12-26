@@ -38,6 +38,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}header{padding-top:env(safe-area-inset-top)}@media(max-width:899px){nav{padding-bottom:env(safe-area-inset-bottom)}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}</style>
+<link rel="stylesheet" href="kaart/kaart.css">
 <script src="config.js"></script>
 <script src="opslag.js"></script>
 <script src="pluim.js"></script>
@@ -87,18 +88,19 @@ za 17 t/m wo 21 juli</p></div>
 
 <style>
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--diep);color:var(--wit)}
-nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px;max-width:640px}
+nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px;max-width:640px}
 nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;font-size:13px;font-weight:600;color:#cfe5d4;position:relative}
 nav button[aria-current=page]{color:var(--geel)}
 nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:4px;background:var(--geel);border-radius:0 0 4px 4px}
 nav :focus-visible,header :focus-visible{outline-color:var(--geel)}
-@media(min-width:900px){body{padding-bottom:40px}nav{position:sticky;top:0;bottom:auto}nav .wrap{max-width:1100px;padding:0 20px;grid-template-columns:repeat(4,max-content);gap:30px}nav button{flex-direction:row;gap:8px;min-height:58px;font-size:16px}nav button[aria-current=page]::before{top:auto;bottom:0;left:0;right:0;border-radius:4px 4px 0 0}}
+@media(min-width:900px){body{padding-bottom:40px}nav{position:sticky;top:0;bottom:auto}nav .wrap{max-width:1100px;padding:0 20px;grid-template-columns:repeat(5,max-content);gap:30px}nav button{flex-direction:row;gap:8px;min-height:58px;font-size:16px}nav button[aria-current=page]::before{top:auto;bottom:0;left:0;right:0;border-radius:4px 4px 0 0}}
 </style>
 <nav aria-label="Tabbladen"><div class="wrap">
   <button data-tab="overzicht"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Overzicht</button>
   <button data-tab="taken"><svg class="i" viewBox="0 0 24 24"><path d="M4 6.5l1.5 1.5L8 5M4 16.5L5.500 18 8 15M12 7h8M12 17h8"/></svg>Taken</button>
   <button data-tab="agenda"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Agenda</button>
   <button data-tab="aanmeldingen"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-3.500 2.500-6 6-6s6 2.500 6 6M16 5a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.200.8 3.500 2.800 3.500 5.500"/></svg>Kids</button>
+  <button data-tab="kaart"><svg class="i" viewBox="0 0 24 24"><path d="M9 5L3.500 7.500V20L9 17.500l6 2.500 5.500-2.500V5L15 7.500zM9 5v12.500M15 7.500V20"/></svg>Kaart</button>
 </div></nav>
 
 <style>
@@ -250,6 +252,7 @@ details[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
     </div>
   </section>
 </main>
+<section id="p-kaart" aria-label="Kaart van het kampterrein" hidden></section>
 
 <style>
 dialog{border:0;padding:0;background:var(--wit);color:var(--inkt);width:100%;max-width:560px;max-height:92vh;max-height:92dvh;margin:auto auto 0;border-radius:18px 18px 0 0;overflow-y:auto}
@@ -323,7 +326,7 @@ const $=i=>document.getElementById(i);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const START='2027-07-17', EIND='2027-07-21', VROEG='2027-01-01';
 const ALLEN='Iedereen';
-const TITELS={overzicht:['Kampleijers','VELO Jeugdkamp 2027\nza 17 t/m wo 21 juli'],taken:['Taken',''],agenda:['Agenda',''],aanmeldingen:['Kids','']};
+const TITELS={overzicht:['Kampleijers','VELO Jeugdkamp 2027\nza 17 t/m wo 21 juli'],taken:['Taken',''],agenda:['Agenda',''],aanmeldingen:['Kids',''],kaart:['Kaart','']};
 /* soort: [naam, volle kleur, tekst op volle kleur, tint, tekst op tint] */
 const CAT={promo:['Promotie','#d8251c','#fff','#fcebea','#b51c14'],locatie:['Locatie','#1d2f6f','#fff','#e5e9f6','#1d2f6f'],geld:['Geld','#f0ad12','#14181a','#fdf1d0','#6f4b00'],programma:['Programma','#12883a','#fff','#e6f3ea','#0d6b2d'],spullen:['Spullen en vervoer','#1f86c8','#fff','#e2f0fa','#0d5788'],weekend:['Te doen op Kampweekendje','#7b3fb5','#fff','#f0e6f9','#5f2a92'],team:['Kampleiding','#6b736d','#fff','#eceee9','#4a514c']};
 const cat=t=>CAT[t?.cat]?t.cat:'team';
@@ -365,6 +368,7 @@ function bewaar(pad,op,data){           /* één schrijfactie tegelijk per docum
       toast(e?.code==='invalid_argument'?'Opslaan mag niet. Probeer het opnieuw.':'Opslaan is niet gelukt. Probeer het opnieuw.');return false}
   });
   rij[pad]=p;return p}
+window.APP={toast,bewaar,leiding};   /* voor kaart/kaart.js */
 const nieuwId=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- onderdelen ---------- */
@@ -391,6 +395,12 @@ function vuurstand(p){let i=-1;TRAP.forEach(([,v],k)=>{if(p>=v)i=k});const v=TRA
 function tekenVuurinfo(){const p=pct(S.taken.filter(t=>t.status==='klaar').length,S.taken.length),h=vuurstand(p);
   $('v-stand').textContent=`Nu is ${p}% van alle taken klaar.`+(h.volgende?` Nog ${h.nog}% tot ${h.volgende}.`:'');
   $('v-trap').innerHTML=TRAP.map(([n,f],i)=>`<li class="${i===h.i?'nu':i<h.i?'gehad':''}"><svg viewBox="0 0 24 24" style="transform:scale(${.5+i*.1})"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-6 1.500 1 2 2 2 3 1.500-2 2-5 1.500-9z" fill="${i<=h.i?'#e8641b':'#c9cec7'}"/><path d="M12 12c.5 2 2.500 2.500 2.500 5a2.500 2.500 0 0 1-5 0c0-2 2-3 2.500-5z" fill="${i<=h.i?'#ffd35a':'#e6e9e4'}"/></svg><span>${n}</span><span>${f===100?"100%":i?`vanaf ${f}%`:'eerste taak'}</span></li>`).join('')}
+/* ---------- kaart: 3D-kampterrein, wordt pas geladen als je het tabblad opent ---------- */
+let kaartAan=false,kaartKlaar=null;
+const laad=src=>new Promise((ok,nee)=>{const s=document.createElement('script');s.src='kaart/'+src;s.onload=ok;s.onerror=()=>{s.remove();nee()};document.head.append(s)});
+function kaartTab(aan){
+  if(aan===kaartAan)return;kaartAan=aan;document.body.classList.toggle('kaartaan',aan);window.KAART?.actief(aan);
+  if(aan)kaartKlaar??=window.KAMP.ingelogd.then(async()=>{for(const f of['three.min.js','OrbitControls.js','data.js','terrein.js','kaart.js'])await laad(f)}).catch(()=>{kaartKlaar=null;toast('De kaart laden lukt niet. Controleer je internet en open het tabblad opnieuw.')})}
 /* ---------- schermen ---------- */
 function teken(){
   const v=vandaag(),open=S.taken.filter(t=>t.status!=='klaar').sort(opDatum);
@@ -400,7 +410,8 @@ function teken(){
   const mijn=open.filter(vanMij).length,vrij=open.filter(t=>!wie(t).length).length;
   $('titel').textContent=TITELS[U.tab][0];
   tekenHoi(open,v);
-  $('sub').textContent={overzicht:TITELS.overzicht[1],taken:`${open.length} open${U.ik?`, ${mijn} van jou`:''}`,agenda:'Tot en met kamp in juli',aanmeldingen:`${S.kids.length} aangemeld`}[U.tab];
+  $('sub').textContent={overzicht:TITELS.overzicht[1],taken:`${open.length} open${U.ik?`, ${mijn} van jou`:''}`,agenda:'Tot en met kamp in juli',aanmeldingen:`${S.kids.length} aangemeld`,kaart:''}[U.tab];
+  kaartTab(U.tab==='kaart');
   /* overzicht */
   stand($('standO'),true);
   const nu=open.filter(t=>geldig(t.deadline)&&dagen(v,t.deadline)<=14).slice(0,6);

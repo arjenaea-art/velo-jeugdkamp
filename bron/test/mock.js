@@ -19,7 +19,7 @@ vm.createContext(ctx);vm.runInContext(fs.readFileSync(R+'backend/Code.gs','utf8'
 const F=new Blad('Formulierreacties 1');F.r=[['Tijdstempel','Voornaam','Achternaam','Geb'],[vm.runInContext("new Date('2026-12-05T00:16:28+01:00')",ctx),'Kind ','Een ','GEHEIM'],[vm.runInContext("new Date('2026-12-26T18:00:01+01:00')",ctx),'<b>Nieuw</b>','Kind','GEHEIM']];mk('F',[F]);
 const ins=SS.S.getSheetByName('Instellingen');ins.r[1][1]='F';const D=SS.S.getSheetByName('Data');
 const zaad=JSON.parse(fs.readFileSync(path.join(__dirname,'zaad.json')));for(const k in zaad)D.r.push([k,JSON.stringify(zaad[k])]);
-const T={'.html':'text/html','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 let traag=0,stuk=false;
 http.createServer((q,s)=>{let b='';q.on('data',x=>b+=x).on('end',()=>{
  if(q.url==='/api')return setTimeout(()=>{if(stuk){s.writeHead(500);return s.end('x')}s.end(ctx.doPost({postData:{contents:b}}).t)},traag);

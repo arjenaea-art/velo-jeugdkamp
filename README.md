@@ -19,6 +19,7 @@ In deze map staat alleen de app. Taken, namen en aanmeldingen staan **niet** op 
 | `pluim.js` | De teksten van Pluim, de shuttle die je herinnert |
 | `meldingen.js` | Meldingen aan- en uitzetten |
 | `sw.js` | Offline openen en meldingen tonen |
+| `kaart/` | Tabblad Kaart: 3D-kampterrein met activiteiten per plek. `terrein.js` is het model, `kaart.js` de bediening, `data.js` hoogte en bomen (open data van PDOK), `three.min.js` en `OrbitControls.js` zijn [three.js](https://threejs.org) r128 (MIT) |
 | `config.js` | Adres van de opslag |
 | `backend/Code.gs` | Google Apps Script: de opslag |
 
