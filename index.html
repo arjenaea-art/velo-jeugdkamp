@@ -145,6 +145,12 @@ summary::after{content:"";width:9px;height:9px;border-right:2.500px solid;border
 details[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
 .leeg{color:var(--gedempt);padding:14px 0;margin:0}
 .meer{color:var(--groen);font-weight:600;min-height:48px}
+/* taken per persoon: één blokje per taak */
+.pers{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:48px;border-bottom:1px solid var(--lijn);padding:6px 0}
+.pers b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pers.ik b{color:var(--groen-diep);font-weight:700}
+.blk{display:flex;gap:3px}.blk i{flex:0 1 15px;height:22px;border-radius:4px;background:#a9b4da}.blk i.bezig{background:var(--geel)}.blk i.klaar{background:var(--groen)}.blk i.laat{background:var(--rood)}
+.pers span:last-child{font-size:14px;color:var(--gedempt);white-space:nowrap}.pers span:last-child strong{font:800 19px/1 var(--kop);color:var(--inkt)}
+.pleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;padding:11px 0 12px;margin:0}.pleg span{display:flex;align-items:center;gap:6px}.pleg i{flex:none!important;width:13px;height:13px!important}
 /* stand van zaken: taken met stand=true */
 .zk{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.blok .zk h2{margin:0}
 .chip.stand-aan::before{content:"";display:inline-block;width:16px;height:16px;border-radius:4px;border:2px solid #9aa29c;margin-right:9px;vertical-align:-3px}.chip.stand-aan[aria-pressed=true]::before{background:var(--geel);border-color:var(--geel)}
@@ -162,6 +168,7 @@ details[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
       <div class="blok">
         <button class="stand" data-a="tab" data-v="aanmeldingen" id="standO"></button>
         <div style="margin-top:30px"><h2>Nu te doen</h2><div class="kaart"><ul class="taken" id="nu"></ul></div><button class="meer" data-a="tab" data-v="taken">Alle taken →</button></div>
+        <div style="margin-top:22px"><h2>Taken per persoon</h2><div class="kaart" id="personen"></div></div>
       </div>
       <div class="blok"><div class="zk"><h2>Stand van zaken</h2><button class="chip" data-a="nieuwstand">Toevoegen</button></div><div class="kaart" id="zaken"></div></div>
     </div>
@@ -374,10 +381,14 @@ function teken(){
   $('nu').innerHTML=nu.map(taakRij).join('')||'<li class="leeg">Niets voor de komende twee weken.</li>';
   const zk=S.taken.filter(t=>t.stand===true).sort((a,b)=>(a.status==='klaar')-(b.status==='klaar')||opDatum(a,b));
   $('zaken').innerHTML=zk.map(t=>{const k=t.status==='klaar'?'ok':t.status==='bezig'?'bezig':'',l=t.status!=='klaar'&&geldig(t.deadline)&&t.deadline<v;return `<button class="zaak" data-a="taak" data-id="${E(t.id)}"><span><b>${E(t.titel)}</b><small>${E([wie(t).join(', ')||'Nog niemand',geldig(t.deadline)?(t.circa?'± ':'')+kort(t.deadline):'geen datum'].join(', '))}</small></span><span class="st ${l?'laat':k}">${l?'Te laat':STATEN[t.status]||STATEN.open}</span></button>`}).join('')||'<p class="leeg">Nog niets. Tik op Toevoegen, of zet in een taak “Toon bij Stand van zaken” aan.</p>';
+  /* taken per persoon */
+  const rang=t=>t.status==='klaar'?3:t.status==='bezig'?2:geldig(t.deadline)&&t.deadline<v?0:1;
+  const groep=[...leiding().map(n=>[n,S.taken.filter(t=>t.wie?.[n]===true),'p:'+n]).sort((a,b)=>b[1].filter(t=>t.status!=='klaar').length-a[1].filter(t=>t.status!=='klaar').length||a[0].localeCompare(b[0])),[ALLEN,S.taken.filter(t=>t.wie?.[ALLEN]===true),'p:'+ALLEN],['Nog niemand',S.taken.filter(t=>!wie(t).length),'vrij']];
+  $('personen').innerHTML=groep.map(([n,a,f])=>{const o=a.filter(t=>t.status!=='klaar').length;return `<button class="pers ${n===U.ik?'ik':''}" data-a="persoon" data-v="${E(f)}" aria-label="${E(n)}: ${o} open, ${a.length-o} klaar"><b>${E(n)}</b><span class="blk">${a.slice().sort((x,y)=>rang(y)-rang(x)).map(t=>`<i class="${['laat','','bezig','klaar'][rang(t)]}"></i>`).join('')}</span><span><strong>${o}</strong> open</span></button>`}).join('')+'<p class="pleg"><span class="blk"><i class="klaar"></i>Klaar</span><span class="blk"><i class="bezig"></i>Bezig</span><span class="blk"><i></i>Open</span><span class="blk"><i class="laat"></i>Te laat</span></p>';
   /* taken */
   $('filters').innerHTML=[['alles','Alles'],['mij',U.ik?`Van mij (${mijn})`:'Van mij'],['vrij',`Nog niemand (${vrij})`]].map(([k,l])=>`<button class="chip" data-a="filter" data-v="${k}" aria-pressed="${U.filter===k}">${l}</button>`).join('');
-  const past=t=>U.filter==='mij'?vanMij(t):U.filter==='vrij'?!wie(t).length:U.filter.startsWith('p:')?wie(t).includes(U.filter.slice(2))||t.wie?.[ALLEN]===true:true;
-  const ps=$('persoon'),pw=U.filter.startsWith('p:')?U.filter.slice(2):'';if(document.activeElement!==ps){ps.innerHTML='<option value="">Van iemand anders</option>'+leiding().filter(n=>n!==U.ik).map(n=>`<option value="${E(n)}">Van ${E(n)}</option>`).join('');ps.value=pw}ps.classList.toggle('aan',!!pw);
+  const past=t=>U.filter==='mij'?vanMij(t):U.filter==='vrij'?!wie(t).length:U.filter.startsWith('p:')?t.wie?.[U.filter.slice(2)]===true:true;
+  const ps=$('persoon'),pw=U.filter.startsWith('p:')?U.filter.slice(2):'';if(document.activeElement!==ps){ps.innerHTML='<option value="">Kies persoon</option>'+[...leiding(),ALLEN].map(n=>`<option value="${E(n)}">${n===ALLEN?'Voor iedereen':'Van '+E(n)}</option>`).join('');ps.value=pw}ps.classList.toggle('aan',!!pw);
   const L=open.filter(past),los=L.filter(t=>!geldig(t.deadline)),dd=L.filter(t=>geldig(t.deadline)),laat=dd.filter(t=>t.deadline<v),snel=dd.filter(t=>t.deadline>=v&&dagen(v,t.deadline)<=14),later=dd.filter(t=>!laat.includes(t)&&!snel.includes(t)),af=S.taken.filter(t=>t.status==='klaar'&&past(t)).sort(opDatum);
   const g=(h,a,k)=>a.length?`<div class="groep" style="--gb:${k}"><h2>${h} <span>${a.length}</span></h2>${ul(a)}</div>`:'';
   const perMaand=a=>{const m={};a.forEach(t=>(m[(t.deadline||'').slice(0,7)]??=[]).push(t));return Object.keys(m).map(k=>`<h3 style="font-size:16px;margin:16px 0 2px;color:var(--navy);text-transform:capitalize">${E(F(k+'-01',{month:'long'})||'Geen datum')}</h3>${ul(m[k])}`).join('')};
@@ -401,8 +412,8 @@ function teken(){
 function tekenHoi(open,v){
   const h=$('hoi');h.hidden=!(U.tab==='overzicht'||(U.tab==='taken'&&!U.ik))||!leiding().length;if(h.hidden)return;
   if(!U.ik){h.innerHTML='<p><b>Wie ben jij?</b><br>Kies je naam, dan zie je jouw taken.</p><button data-a="wie">Kies je naam</button>';return}
-  const m=open.filter(vanMij),e=m.find(t=>geldig(t.deadline)&&t.deadline>=v);
-  h.innerHTML=`<p><b>Hoi ${E(U.ik)}, je hebt ${m.length} ${m.length===1?'taak':'taken'}.</b>${e?`<br>Eerst: ${E(e.titel)}, ${E((e.circa?'± ':'')+kort(e.deadline))}`:''}</p><button data-a="mijn">Mijn taken</button>`}
+  const m=open.filter(vanMij),eig=m.filter(t=>t.wie?.[U.ik]===true).length,al=m.length-eig,e=m.find(t=>geldig(t.deadline)&&t.deadline>=v);
+  h.innerHTML=`<p><b>Hoi ${E(U.ik)}, je hebt ${eig} open ${eig===1?'taak':'taken'}.</b>${al?`<br>Plus ${al} voor iedereen.`:''}${e?`<br>Eerst: ${E(e.titel)}, ${E((e.circa?'± ':'')+kort(e.deadline))}`:''}</p><button data-a="mijn">Mijn taken</button>`}
 
 /* ---------- agenda ---------- */
 const TENT='<svg class="i" viewBox="0 0 24 24"><path d="M12 4L3 20h18zM12 4l-1.500-2M12 4l1.500-2M12 12l-4 8h8z"/></svg>';
@@ -479,7 +490,7 @@ const A={
   maand:b=>{U.am=b.dataset.v;U.dag=null;teken();if(U.av==='lijst')$('m-'+U.am)?.scrollIntoView({block:'start',behavior:'smooth'})},
   stap:b=>{U.am=plus(U.am,+b.dataset.v);U.dag=null;teken()}, dag:b=>{U.dag=U.dag===b.dataset.v?null:b.dataset.v||null;teken()},
   weergave:b=>{U.av=b.dataset.v;U.dag=null;teken()}, mijnag:()=>alsIk(()=>{U.mijnag=!U.mijnag;teken()}),
-  mijn:()=>{U.filter='mij';naar('taken')}, zetcat:b=>bewaar('taken/'+U.taak,'update',{cat:b.dataset.v}), ncat:b=>{U.ncat=b.dataset.v;tekenNwie()},
+  persoon:b=>{U.filter=b.dataset.v;naar('taken')}, mijn:()=>{U.filter='mij';naar('taken')}, zetcat:b=>bewaar('taken/'+U.taak,'update',{cat:b.dataset.v}), ncat:b=>{U.ncat=b.dataset.v;tekenNwie()},
   geendatum:()=>{$('t-datum').value='';bewaar('taken/'+U.taak,'update',{deadline:'',tijd:'',circa:false})},
   taak:b=>openTaak(b.dataset.id),
   vink:b=>{const t=S.taken.find(x=>x.id===b.dataset.id);if(t)status(t.id,t.status==='klaar'?'open':'klaar')},
