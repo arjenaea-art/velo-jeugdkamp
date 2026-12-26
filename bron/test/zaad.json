@@ -1,0 +1,85 @@
+{
+ "config/main": {
+  "doel": 25,
+  "leiding": [
+   "Noor",
+   "Sam",
+   "Tess"
+  ]
+ },
+ "taken/belronde": {
+  "titel": "Ouders bellen",
+  "deadline": "2027-01-09",
+  "status": "open",
+  "cat": "promo",
+  "circa": false,
+  "wie": {
+   "Sam": true,
+   "Tess": true
+  }
+ },
+ "taken/training": {
+  "titel": "Langs de training",
+  "deadline": "2027-01-07",
+  "status": "open",
+  "cat": "promo",
+  "circa": false,
+  "wie": {
+   "Noor": true,
+   "Sam": true
+  }
+ },
+ "taken/groep": {
+  "titel": "Beslissen over de groep",
+  "deadline": "2027-02-10",
+  "status": "open",
+  "cat": "promo",
+  "circa": false,
+  "wie": {
+   "Iedereen": true
+  }
+ },
+ "taken/subsidie": {
+  "titel": "Subsidies uitzoeken",
+  "deadline": "2027-02-10",
+  "status": "open",
+  "cat": "promo",
+  "circa": false,
+  "wie": {
+   "Noor": true
+  }
+ },
+ "taken/eten": {
+  "titel": "Sponsor zoeken",
+  "deadline": "2027-02-10",
+  "status": "open",
+  "cat": "promo",
+  "circa": false,
+  "wie": {
+   "Tess": true
+  }
+ },
+ "taken/club": {
+  "titel": "Bijdrage vragen",
+  "deadline": "2027-02-10",
+  "status": "open",
+  "cat": "promo",
+  "circa": false,
+  "wie": {
+   "Sam": true
+  }
+ },
+ "taken/poster": {
+  "titel": "Poster maken",
+  "deadline": "2027-01-09",
+  "status": "open",
+  "cat": "promo",
+  "circa": false,
+  "wie": {}
+ },
+ "momenten/kamp": {
+  "titel": "Kamp",
+  "start": "2027-07-17",
+  "eind": "2027-07-21"
+ }
+}
