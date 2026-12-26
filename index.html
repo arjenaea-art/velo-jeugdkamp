@@ -300,7 +300,7 @@ const START='2027-07-17', EIND='2027-07-21', VROEG='2027-01-01';
 const ALLEN='Iedereen';
 const TITELS={overzicht:['Jeugdkamp 2027','za 17 t/m wo 21 juli'],taken:['Taken',''],agenda:['Agenda',''],aanmeldingen:['Kids','']};
 /* soort: [naam, volle kleur, tekst op volle kleur, tint, tekst op tint] */
-const CAT={promo:['Promotie','#d8251c','#fff','#fcebea','#b51c14'],locatie:['Locatie','#1d2f6f','#fff','#e5e9f6','#1d2f6f'],geld:['Geld','#f0ad12','#14181a','#fdf1d0','#6f4b00'],programma:['Programma','#12883a','#fff','#e6f3ea','#0d6b2d'],spullen:['Spullen en vervoer','#1f86c8','#fff','#e2f0fa','#0d5788'],team:['Kampleiding','#6b736d','#fff','#eceee9','#4a514c']};
+const CAT={promo:['Promotie','#d8251c','#fff','#fcebea','#b51c14'],locatie:['Locatie','#1d2f6f','#fff','#e5e9f6','#1d2f6f'],geld:['Geld','#f0ad12','#14181a','#fdf1d0','#6f4b00'],programma:['Programma','#12883a','#fff','#e6f3ea','#0d6b2d'],spullen:['Spullen en vervoer','#1f86c8','#fff','#e2f0fa','#0d5788'],weekend:['Te doen op Kampweekendje','#7b3fb5','#fff','#f0e6f9','#5f2a92'],team:['Kampleiding','#6b736d','#fff','#eceee9','#4a514c']};
 const cat=t=>CAT[t?.cat]?t.cat:'team';
 const kl=k=>{const c=CAT[k];return `--cv:${c[1]};--cw:${c[2]};--ct:${c[3]};--ck:${c[4]}`};
 const STATEN={open:'Open',bezig:'Bezig',klaar:'Klaar'};
