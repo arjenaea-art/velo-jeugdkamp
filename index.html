@@ -167,6 +167,7 @@ details[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
     <div class="kolommen">
       <div class="blok">
         <button class="stand" data-a="tab" data-v="aanmeldingen" id="standO"></button>
+        <button class="vuur" id="vuur" aria-label="Kampvuur"><canvas id="vuurdoek"></canvas><span><b id="vuurkop"></b><span id="vuurtekst" style="all:unset"></span></span></button>
         <div style="margin-top:30px"><h2>Nu te doen</h2><div class="kaart"><ul class="taken" id="nu"></ul></div><button class="meer" data-a="tab" data-v="taken">Alle taken →</button></div>
         <div style="margin-top:22px"><h2>Taken per persoon</h2><div class="kaart" id="personen"></div></div>
       </div>
@@ -184,8 +185,8 @@ details[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
     <style>
     .route{background:var(--diep);color:var(--wit);border-radius:18px;padding:14px 8px 12px;overflow-x:auto}
     .route h2{font-size:18px;margin:0 8px 2px}
-    .stops{position:relative;display:flex;min-width:max-content}
-    .stops svg.pad{position:absolute;left:0;top:0;width:100%;height:62px}
+    .stops{position:relative;display:flex;min-width:max-content;padding-top:26px}
+    .stops svg.pad{position:absolute;left:0;top:26px;width:100%;height:62px}
     .stop{position:relative;flex:1 0 41px;display:grid;justify-items:center;font-size:13px;font-weight:600;padding-top:14px;min-height:80px;align-content:start;gap:6px}
     .stop:nth-of-type(even){padding-top:2px;gap:18px}
     .stop i{width:36px;height:36px;border-radius:50%;background:#2a9b3c;display:grid;place-items:center;font:800 16px/1 var(--kop);border:3px solid var(--diep)}
@@ -236,7 +237,7 @@ details[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
     .betaald[aria-pressed=true]{background:var(--tint-groen);border-color:var(--tint-groen);color:var(--groen-diep)}
     </style>
     <div class="kolommen">
-      <div><div class="stand" id="standA"></div><p class="klein" id="prijs" style="margin:14px 0 0"></p><p class="klein" id="sync" style="margin:6px 0 0"></p></div>
+      <div><button class="stand" id="standA" data-a="vuurwerk"></button><p class="klein" id="prijs" style="margin:14px 0 0"></p><p class="klein" id="sync" style="margin:6px 0 0"></p></div>
       <div><h2 id="kidkop">Wie gaan er mee?</h2><div class="kaart" id="kids"></div></div>
     </div>
   </section>
@@ -298,6 +299,7 @@ textarea{resize:none;line-height:1.4;display:block}
 
 <div id="toast" role="status" popover="manual"></div>
 
+<script src="effecten.js"></script>
 <script>
 {
 /* ---------- basis ---------- */
@@ -363,7 +365,7 @@ function taakRij(t){
 const ul=a=>`<ul class="taken">${a.map(taakRij).join('')}</ul>`;
 function stand(el,knop){
   const n=S.kids.length,d=doel(),p=Math.round(n/d*100),r=d-n;
-  el.innerHTML=`<div class="groot"><span>${n}</span><small>van ${d} kids</small><span class="pct">${p}%</span></div><div class="balk" role="progressbar" aria-valuemin="0" aria-valuemax="${d}" aria-valuenow="${n}" aria-label="Aanmeldingen">${Array.from({length:Math.min(60,d)},(_,i)=>`<i class="${i<n?'vol':''}"></i>`).join('')}</div><p>${r>0?`Nog ${r} te gaan`:'Doel gehaald!'}${knop?'. Bekijk wie er meegaan →':''}</p>`}
+  el.innerHTML=`<div class="groot"><span>${n}</span><small>van ${d} kids</small><span class="pct">${p}%</span></div><div class="balk" role="progressbar" aria-valuemin="0" aria-valuemax="${d}" aria-valuenow="${n}" aria-label="Aanmeldingen">${FX.balk(n,d,U.nieuwN||0)}</div><p>${r>0?`Nog ${r} te gaan`:'Doel gehaald!'}${knop?'. Bekijk wie er meegaan →':''}</p>`}
 
 /* ---------- schermen ---------- */
 function teken(){
@@ -381,6 +383,8 @@ function teken(){
   $('nu').innerHTML=nu.map(taakRij).join('')||'<li class="leeg">Niets voor de komende twee weken.</li>';
   const zk=S.taken.filter(t=>t.stand===true).sort((a,b)=>(a.status==='klaar')-(b.status==='klaar')||opDatum(a,b));
   $('zaken').innerHTML=zk.map(t=>{const k=t.status==='klaar'?'ok':t.status==='bezig'?'bezig':'',l=t.status!=='klaar'&&geldig(t.deadline)&&t.deadline<v;return `<button class="zaak" data-a="taak" data-id="${E(t.id)}"><span><b>${E(t.titel)}</b><small>${E([wie(t).join(', ')||'Nog niemand',geldig(t.deadline)?(t.circa?'± ':'')+kort(t.deadline):'geen datum'].join(', '))}</small></span><span class="st ${l?'laat':k}">${l?'Te laat':STATEN[t.status]||STATEN.open}</span></button>`}).join('')||'<p class="leeg">Nog niets. Tik op Toevoegen, of zet in een taak “Toon bij Stand van zaken” aan.</p>';
+  const af0=S.taken.filter(t=>t.status==='klaar').length,al0=S.taken.length;
+  if(U.binnen){FX.vuur.zet(af0,al0,leiding().length);const p=al0?af0/al0:0;$('vuurkop').textContent=!af0?'Nog geen hout':p<.1?'Eerste vlammetje':p<.3?'Klein vuurtje':p<.55?'Lekker kampvuur':p<.8?'Groot vuur':p<1?'Reuzenvuur':'Alles klaar!';$('vuurtekst').textContent=af0?`${af0} van ${al0} klaar`:'Vink een taak af'}
   /* taken per persoon */
   const rang=t=>t.status==='klaar'?3:t.status==='bezig'?2:geldig(t.deadline)&&t.deadline<v?0:1;
   const groep=[...leiding().map(n=>[n,S.taken.filter(t=>t.wie?.[n]===true),'p:'+n]).sort((a,b)=>b[1].filter(t=>t.status!=='klaar').length-a[1].filter(t=>t.status!=='klaar').length||a[0].localeCompare(b[0])),[ALLEN,S.taken.filter(t=>t.wie?.[ALLEN]===true),'p:'+ALLEN],['Niemand',S.taken.filter(t=>!wie(t).length),'vrij']];
@@ -405,7 +409,7 @@ function teken(){
   $('prijs').textContent=nogV>0?`Vroegboekprijs €125 kan nog ${nogV} ${nogV===1?'dag':'dagen'}. Vanaf 1 januari €160. Niet-leden betalen altijd €160.`:'Prijs sinds 1 januari: €160.';
   const s=S.meta.laatste?new Date(S.meta.laatste):null;
   $('sync').textContent=(s&&!isNaN(s)?`Bijgewerkt vanuit het aanmeldformulier op ${s.toLocaleString('nl-NL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. `:'')+(S.kids.length?`${bet} van ${S.kids.length} op betaald gezet.`:'');
-  $('kids').innerHTML=[...S.kids].sort((a,b)=>(b.op||'').localeCompare(a.op||'')).map(k=>`<div class="kid"><span><b>${E(k.voornaam)} ${E(k.achternaam)}</b><span class="klein">Aangemeld ${E(F((k.op||'').slice(0,10),{day:'numeric',month:'long'}))}</span></span><button class="betaald" data-a="betaald" data-id="${E(k.id)}" aria-pressed="${k.betaald===true}">${k.betaald===true?'Betaald':'Betaald?'}</button></div>`).join('')||'<p class="leeg">Nog geen aanmeldingen.</p>';
+  $('kids').innerHTML=[...S.kids].sort((a,b)=>(b.op||'').localeCompare(a.op||'')).map(k=>`<div class="kid"><button data-a="tent" data-id="${E(k.id)}"><b>${E(k.voornaam)} ${E(k.achternaam)}</b><span class="klein">Aangemeld ${E(F((k.op||'').slice(0,10),{day:'numeric',month:'long'}))}</span></button><button class="betaald" data-a="betaald" data-id="${E(k.id)}" aria-pressed="${k.betaald===true}">${k.betaald===true?'Betaald':'Betaald?'}</button></div>`).join('')||'<p class="leeg">Nog geen aanmeldingen.</p>';
   if(U.taak)tekenTaak();
 }
 /* wie ben jij: per telefoon onthouden */
@@ -434,6 +438,9 @@ function tekenAgenda(v){
   const mn=[];for(let m=eerste;m<=laatste&&mn.length<18;m=plus(m,1))mn.push(m);
   const W=mn.length*100,pt=mn.map((_,i)=>[i*100+50,i%2?20:32]);
   $('route').innerHTML=`<svg class="pad" viewBox="0 0 ${W} 62" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 ${pt.map(([x,y],i)=>`${i?'S':'Q 25 26'} ${i?`${x-30} ${y}`:''} ${x} ${y}`).join(' ')}" fill="none" stroke="#7cc58a" stroke-width="3" stroke-dasharray="7 6" vector-effect="non-scaling-stroke"/></svg>`+mn.map(m=>{const n=T.filter(t=>t.status!=='klaar'&&geldig(t.deadline)&&t.deadline.startsWith(m)).length,k=m===START.slice(0,7),iets=T.some(t=>geldig(t.deadline)&&t.deadline.startsWith(m));return `<button class="stop ${k?'kamp':''}" data-a="maand" data-v="${m}" aria-pressed="${U.am===m}" aria-label="${E(mnaam(m,{month:'long'}))}, ${n} open taken"><i>${k?TENT:n||(iets?VINK:'0')}</i>${E(mnaam(m,{month:'short'}))}</button>`}).join('');
+  if(U.tab==='agenda'){  /* elke halte is de eerste van de maand, de laatste is de start van kamp */
+    const ki=mn.indexOf(START.slice(0,7)),dag=v<mn[0]+'-01'?mn[0]+'-01':v>START?START:v,i=Math.min(mn.indexOf(dag.slice(0,7)),Math.max(0,ki)),a=mn[i]+'-01',b=i+1===ki?START:i>=ki?null:mn[i+1]+'-01';
+    FX.bus($('route'),$('route').querySelector('path'),W,pt,b?pt[i][0]+dagen(a,dag)/dagen(a,b)*100:pt[Math.max(0,ki)][0],26)}
   $('weergave').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===U.av));
   $('mijnag').setAttribute('aria-pressed',U.mijnag);
   const los=T.filter(t=>!geldig(t.deadline)&&t.status!=='klaar'),losH=los.length?`<div class="onder"><h2>Zonder datum</h2></div><div class="post">${los.map(t=>postTaak(t,v)).join('')}</div>`:'';
@@ -479,9 +486,9 @@ const dlg=i=>{const d=$(i);if(!d.open)d.showModal()};
 function alsIk(f){if(U.ik)f();else{U.wacht=f;tekenWie();dlg('d-wie')}}
 function kiesIk(n){U.ik=n;try{localStorage.setItem('velokamp-ik',n)}catch{}
   if(mijnDoc)db.doc(mijnDoc).set({naam:n}).catch(()=>{});$('d-wie').close();const f=U.wacht;U.wacht=null;if(f)f();teken()}
-function status(id,s){const t=S.taken.find(x=>x.id===id);if(!t)return;const oud=t.status||'open';if(oud===s)return;
+function status(id,s){const t=S.taken.find(x=>x.id===id);if(!t)return;const oud=t.status||'open';if(oud===s)return;if(s==='klaar')FX.vink();
   bewaar('taken/'+id,'update',{status:s}).then(ok=>ok&&s==='klaar'&&toast('Taak klaar',()=>bewaar('taken/'+id,'update',{status:oud})))}
-function naar(t,scroll=true){U.tab=TITELS[t]?t:'overzicht';if(location.hash.slice(1)!==U.tab)try{history.replaceState(null,'','#'+U.tab)}catch{location.hash=U.tab}teken();if(scroll)scrollTo(0,0)}
+function naar(t,scroll=true){if(t==='agenda')$('route').dataset.rij='1';U.tab=TITELS[t]?t:'overzicht';if(location.hash.slice(1)!==U.tab)try{history.replaceState(null,'','#'+U.tab)}catch{location.hash=U.tab}teken();if(scroll)scrollTo(0,0)}
 function openTaak(id){U.taak=id;$('t-opm').value='';document.activeElement?.blur();tekenTaak();dlg('d-taak');$('d-taak').scrollTop=0}
 function plaats(){const i=$('t-opm'),x=i.value.trim();if(!x||!U.taak)return;const taak=U.taak;alsIk(async()=>{i.value='';if(!await bewaar('opmerkingen/'+nieuwId(),'set',{taak,wie:U.ik,tekst:x,op:new Date().toISOString()})&&!i.value)i.value=x})}
 const A={
@@ -490,7 +497,9 @@ const A={
   maand:b=>{U.am=b.dataset.v;U.dag=null;teken();if(U.av==='lijst')$('m-'+U.am)?.scrollIntoView({block:'start',behavior:'smooth'})},
   stap:b=>{U.am=plus(U.am,+b.dataset.v);U.dag=null;teken()}, dag:b=>{U.dag=U.dag===b.dataset.v?null:b.dataset.v||null;teken()},
   weergave:b=>{U.av=b.dataset.v;U.dag=null;teken()}, mijnag:()=>alsIk(()=>{U.mijnag=!U.mijnag;teken()}),
-  persoon:b=>{U.filter=b.dataset.v;naar('taken')}, mijn:()=>{U.filter='mij';naar('taken')}, zetcat:b=>bewaar('taken/'+U.taak,'update',{cat:b.dataset.v}), ncat:b=>{U.ncat=b.dataset.v;tekenNwie()},
+  persoon:b=>{U.filter=b.dataset.v;naar('taken')}, lucht:()=>FX.wissel(), bus:()=>toast(`Nog ${Math.max(0,dagen(vandaag(),START))} dagen rijden tot kamp`),
+  tent:b=>{const k=S.kids.find(x=>x.id===b.dataset.id);if(k)FX.tent([voornaam(k)],S.kids.length,doel())}, vuurwerk:()=>FX.vuurwerk(S.kids.length>=doel()?S.kids.length:doel(),doel(),S.kids.length<doel()),
+  mijn:()=>{U.filter='mij';naar('taken')}, zetcat:b=>bewaar('taken/'+U.taak,'update',{cat:b.dataset.v}), ncat:b=>{U.ncat=b.dataset.v;tekenNwie()},
   geendatum:()=>{$('t-datum').value='';bewaar('taken/'+U.taak,'update',{deadline:'',tijd:'',circa:false})},
   taak:b=>openTaak(b.dataset.id),
   vink:b=>{const t=S.taken.find(x=>x.id===b.dataset.id);if(t)status(t.id,t.status==='klaar'?'open':'klaar')},
@@ -525,6 +534,15 @@ $('persoon').addEventListener('change',e=>{U.filter=e.target.value?'p:'+e.target
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TITELS[h]&&h!==U.tab)naar(h)});
 
 /* ---------- gegevens ---------- */
+/* nieuwe aanmelding sinds je laatste bezoek: tentje; doel gehaald: vuurwerk */
+let feestT;const voornaam=k=>String(k.voornaam||'').replace(/\(.*?\)/g,'').trim()||'Iemand';
+function feest(){
+  let g=null;try{g=JSON.parse(localStorage.getItem('velokamp-gezien'))}catch{return}
+  const ids=S.kids.map(k=>k.id),n=S.kids.length,d=doel(),nieuw=Array.isArray(g)?S.kids.filter(k=>!g.includes(k.id)):[];
+  try{localStorage.setItem('velokamp-gezien',JSON.stringify(ids))}catch{return}
+  let knal=false;try{if(n<d)localStorage.removeItem('velokamp-doel');else if(!localStorage.getItem('velokamp-doel')){localStorage.setItem('velokamp-doel','1');knal=true}}catch{}
+  const slot=()=>{if(knal)FX.vuurwerk(n,d)};
+  if(nieuw.length){U.nieuwN=nieuw.length;teken();setTimeout(()=>{U.nieuwN=0},3500);FX.tent(nieuw.slice(0,4).map(voornaam).concat(nieuw.length>4?[`nog ${nieuw.length-4}`]:[]),n,d,slot)}else slot()}
 let mijnDoc=null;
 async function wieBenIk(){          /* naam hoort bij het account, dus ook op je andere apparaten */
   try{const id=await (await claude.use('user'))?.id();if(id){mijnDoc='data/users/'+id+'/profiel';const n=(await db.doc(mijnDoc).get()).data()?.naam;
@@ -536,9 +554,9 @@ async function verbind(){
   if(!db){db=null;meld('De opslag is nu niet bereikbaar.');return}
   wieBenIk();
   let binnen=new Set();const klok=setTimeout(()=>meld('De gegevens laden traag. Even geduld, of controleer je internet.'),10000);
-  const ok=k=>{binnen.add(k);if(binnen.size===4){clearTimeout(klok);meld('')}};
+  const ok=k=>{binnen.add(k);if(k==='taken')U.binnen=true;if(binnen.size===4){clearTimeout(klok);meld('')}};
   const fout=e=>{clearTimeout(klok);meld('De gegevens zijn nu niet bereikbaar. Open de app opnieuw.')};
-  const lees=(c,k)=>db.collection(c).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata?.fromCache){ok(k);if(k==='kids')haalNieuw()}teken()},fout);
+  const lees=(c,k)=>db.collection(c).onSnapshot(s=>{S[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata?.fromCache){ok(k);if(k==='kids'){haalNieuw();clearTimeout(feestT);feestT=setTimeout(feest,900)}}teken()},fout);
   lees('taken','taken');lees('opmerkingen','opm');lees('momenten','momenten');lees('aanmeldingen','kids');
   db.doc('config/main').onSnapshot(s=>{S.config=s.data()||{};teken();if($('d-wie').open)tekenWie()},()=>{});
   db.doc('meta/sync').onSnapshot(s=>{S.meta=s.data()||{};teken()},()=>{});
@@ -562,7 +580,6 @@ async function haalNieuw(){
       if((await db.doc('aanmeldingen/'+id).get()).exists)continue;
       if(await bewaar('aanmeldingen/'+id,'set',{voornaam:String(vn).trim(),achternaam:String(an||'').trim(),op,betaald:false}))nieuw++}
     await bewaar('meta/sync','set',{laatste:new Date().toISOString(),door:'app'});
-    if(nieuw)toast(nieuw===1?'1 nieuwe aanmelding':`${nieuw} nieuwe aanmeldingen`);
   }catch(e){console.log('sync overgeslagen',e?.code||e?.message)}
 }
 
@@ -574,7 +591,7 @@ function start(d){
   teken();
   if(d?.nieuw){$('n-titel').value=d.nieuw[0];$('n-datum').value=d.nieuw[1];tekenNwie();dlg('d-nieuw')}
   if(d?.taak){const wacht=setInterval(()=>{if(S.taken.length){clearInterval(wacht);if(S.taken.some(t=>t.id===d.taak)){openTaak(d.taak);$('t-opm').value=d.opm||''}}},200);setTimeout(()=>clearInterval(wacht),15000)}
-  tik();setInterval(tik,1000);
+  FX.vuur.koppel($('vuurdoek'));tik();setInterval(tik,1000);
   verbind()}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({U:{filter:U.filter,later:U.later,tab:U.tab,nwie:U.nwie,ncat:U.ncat,nstand:U.nstand,av:U.av,am:U.am},taak:U.taak,opm:$('t-opm').value,nieuw:$('d-nieuw').open?[$('n-titel').value,$('n-datum').value]:null}));

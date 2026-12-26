@@ -15,6 +15,7 @@ In deze map staat alleen de app. Taken, namen en aanmeldingen staan **niet** op 
 |---|---|
 | `index.html` | De app |
 | `opslag.js` | Inloggen, gegevens ophalen en opslaan, installeren |
+| `effecten.js` | Kampvuur, confetti, tentje, vuurwerk, busje, dag en nacht |
 | `config.js` | Adres van de opslag |
 | `backend/Code.gs` | Google Apps Script: de opslag |
 
