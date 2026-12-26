@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VELO Jeugdkamp 2027</title>
-<meta name="description" content="Takenapp voor de kampleiding van het VELO Jeugdkamp.">
+<title>Kampleijers</title>
+<meta name="description" content="Kampleijers: takenapp voor de kampleiding van het VELO Jeugdkamp.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0e6b33">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="VELO kamp">
+<meta name="apple-mobile-web-app-title" content="Kampleijers">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icoon-180.png">
 <link rel="icon" href="schild.png">
@@ -51,7 +51,7 @@ header .wrap{padding-top:14px;padding-bottom:20px;position:relative}
 .ik{min-height:44px;padding:0 14px;border-radius:999px;background:var(--wit);color:var(--inkt);font-weight:600;font-size:15px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ik.kies{background:var(--geel)}
 .titel{margin-top:22px}
-.titel p{margin:6px 0 0;font-weight:500}
+.titel p{margin:6px 0 0;font-weight:500;white-space:pre-line}
 /* aftelbord */
 .teller{display:flex;justify-content:space-between;gap:8px;background:#083a19;border-radius:14px;padding:12px 12px 9px;margin-top:18px;max-width:430px}
 .g{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:600}
@@ -64,6 +64,8 @@ header .wrap{padding-top:14px;padding-bottom:20px;position:relative}
 @keyframes om{from{transform:rotateX(80deg)}to{transform:none}}
 .mini .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:12px}.mini .boven{grid-column:1/-1}
 .mini .teller{margin:0;padding:8px 9px 6px}.mini .g:not(.dg){display:none}.mini .dg{grid-template-rows:auto auto;gap:4px}.mini .dg .c{width:25px;height:37px;font-size:27px}
+@media(max-width:899px){header:not(.mini){background-position:right -400px top}}
+@media(max-width:374px){header:not(.mini) .teller{zoom:.84}}
 @media(min-width:900px){header,header.mini{background-position:right top}h1{font-size:54px}.ik{max-width:260px}header:not(.mini) .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}header:not(.mini) .boven{grid-column:1/-1}.teller{gap:18px;padding:16px 20px 12px;max-width:none}.titel{margin-top:44px}}
 </style>
 <header id="kopbalk"><div class="wrap">
@@ -71,7 +73,8 @@ header .wrap{padding-top:14px;padding-bottom:20px;position:relative}
     <div class="merk"><img src="schild.png" alt="" width="53" height="46"><div><b>VELO</b><span>BADMINTON</span></div></div>
     <button class="ik kies" id="ik" data-a="wie">Wie ben jij?</button>
   </div>
-  <div class="titel"><h1 id="titel">Jeugdkamp 2027</h1><p id="sub">za 17 t/m wo 21 juli</p></div>
+  <div class="titel"><h1 id="titel">Kampleijers</h1><p id="sub">VELO Jeugdkamp 2027
+za 17 t/m wo 21 juli</p></div>
   <div class="teller" id="teller" role="img" aria-label="Aftellen tot kamp">
     <div class="g dg"><span id="c-d"></span>dagen</div><div class="g"><span id="c-u"></span>uur</div><div class="g"><span id="c-m"></span>min</div><div class="g"><span id="c-s"></span>sec</div>
   </div>
@@ -315,7 +318,7 @@ const $=i=>document.getElementById(i);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const START='2027-07-17', EIND='2027-07-21', VROEG='2027-01-01';
 const ALLEN='Iedereen';
-const TITELS={overzicht:['Jeugdkamp 2027','za 17 t/m wo 21 juli'],taken:['Taken',''],agenda:['Agenda',''],aanmeldingen:['Kids','']};
+const TITELS={overzicht:['Kampleijers','VELO Jeugdkamp 2027\nza 17 t/m wo 21 juli'],taken:['Taken',''],agenda:['Agenda',''],aanmeldingen:['Kids','']};
 /* soort: [naam, volle kleur, tekst op volle kleur, tint, tekst op tint] */
 const CAT={promo:['Promotie','#d8251c','#fff','#fcebea','#b51c14'],locatie:['Locatie','#1d2f6f','#fff','#e5e9f6','#1d2f6f'],geld:['Geld','#f0ad12','#14181a','#fdf1d0','#6f4b00'],programma:['Programma','#12883a','#fff','#e6f3ea','#0d6b2d'],spullen:['Spullen en vervoer','#1f86c8','#fff','#e2f0fa','#0d5788'],weekend:['Te doen op Kampweekendje','#7b3fb5','#fff','#f0e6f9','#5f2a92'],team:['Kampleiding','#6b736d','#fff','#eceee9','#4a514c']};
 const cat=t=>CAT[t?.cat]?t.cat:'team';

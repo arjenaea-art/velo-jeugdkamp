@@ -1,4 +1,4 @@
-# VELO Jeugdkamp
+# Kampleijers
 
 Takenapp voor de kampleiding van het VELO Jeugdkamp: taken, agenda, aanmeldingen en stand van zaken.
 

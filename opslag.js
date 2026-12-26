@@ -55,7 +55,7 @@ document.head.append(el(`<style>
 </style>`));
 function toonSlot(f){
   if(document.getElementById('slot')){document.getElementById('slotfout').textContent=f||'';return}
-  const s=el(`<div id="slot"><form><img src="schild.png" alt="" width="83" height="72"><h1>Jeugdkamp 2027</h1><p>Deze app is voor de kampleiding. Vul de teamcode in.</p><div><label for="slotcode">Teamcode</label><input id="slotcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required></div><p class="f" id="slotfout" role="alert"></p><button class="knop rood">Open de app</button></form></div>`);
+  const s=el(`<div id="slot"><form><img src="schild.png" alt="" width="83" height="72"><h1>Kampleijers</h1><p>Deze app is voor de kampleiding. Vul de teamcode in.</p><div><label for="slotcode">Teamcode</label><input id="slotcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required></div><p class="f" id="slotfout" role="alert"></p><button class="knop rood">Open de app</button></form></div>`);
   document.body.append(s);document.getElementById('slotfout').textContent=f||'';
   s.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const k=s.querySelector('button');code=s.querySelector('input').value.trim().toUpperCase();k.disabled=true;k.textContent='Even kijken…';document.getElementById('slotfout').textContent='';
     if(!await probeer()){k.disabled=false;k.textContent='Open de app'}})}
@@ -77,7 +77,7 @@ function tip(){
 addEventListener('DOMContentLoaded',()=>{
   const k=el(`<div class="appknoppen"><button class="chip" data-i="deel">App delen met kampleiding</button><button class="chip" data-i="uit">Uitloggen</button></div>`);
   k.addEventListener('click',async e=>{const i=e.target.dataset?.i;if(i==='uit')uitloggen();if(i==='deel'){const url=location.origin+location.pathname+'#code='+code;
-    if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'VELO Jeugdkamp 2027',text:'Takenapp van de kampleiding. Alleen voor ons, dus niet doorsturen.',url}).catch(()=>{});
+    if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Kampleijers',text:'Kampleijers, onze app voor VELO Jeugdkamp 2027. Alleen voor ons, dus niet doorsturen.',url}).catch(()=>{});
     else try{await navigator.clipboard.writeText(url);e.target.textContent='Link gekopieerd'}catch{e.target.textContent=url}}});
   document.querySelector('#d-wie .in').append(k);
   if(!API)toonSlot('De opslag is nog niet gekoppeld.');
