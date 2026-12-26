@@ -55,7 +55,7 @@ document.head.append(el(`<style>
 </style>`));
 function toonSlot(f){
   if(document.getElementById('slot')){document.getElementById('slotfout').textContent=f||'';return}
-  const s=el(`<div id="slot"><form><img src="schild.png" alt="" width="83" height="72"><h1>Kampleijers</h1><p>Deze app is voor de kampleiding. Vul de teamcode in.</p><div><label for="slotcode">Teamcode</label><input id="slotcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required></div><p class="f" id="slotfout" role="alert"></p><button class="knop rood">Open de app</button></form></div>`);
+  const s=el(`<div id="slot"><form><img src="logo.svg" alt="" width="117" height="120"><h1>Kampleijers</h1><p>Deze app is voor de kampleiding. Vul de teamcode in.</p><div><label for="slotcode">Teamcode</label><input id="slotcode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required></div><p class="f" id="slotfout" role="alert"></p><button class="knop rood">Open de app</button></form></div>`);
   document.body.append(s);document.getElementById('slotfout').textContent=f||'';
   s.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const k=s.querySelector('button');code=s.querySelector('input').value.trim().toUpperCase();k.disabled=true;k.textContent='Even kijken…';document.getElementById('slotfout').textContent='';
     if(!await probeer()){k.disabled=false;k.textContent='Open de app'}})}
