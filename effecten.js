@@ -22,7 +22,7 @@ document.head.append(maak(`<style>
 header{position:relative;overflow:hidden;isolation:isolate;background:var(--band)!important;transition:background-color 1.2s}
 .lucht{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .lucht .golf,.lucht .avond{position:absolute;inset:0;transition:opacity 1.2s}
-.lucht .golf{background:url(golf.svg) no-repeat right -330px top/auto 100%}.mini .lucht .golf{background-position:right -170px top}
+.lucht .golf{background:url(golf.svg) no-repeat right -400px top/auto 100%}.mini .lucht .golf{background-position:right -170px top}
 @media(min-width:900px){.lucht .golf,.mini .lucht .golf{background-position:right top}}
 .lucht .avond{opacity:0;background:linear-gradient(#050b24,#0d2350 55%,#1b3b4d)}
 .schemer .lucht .avond{opacity:.72;background:linear-gradient(#1b2559,#8c3f6b 60%,#e0793f)}.schemer .lucht .golf{opacity:.45}
