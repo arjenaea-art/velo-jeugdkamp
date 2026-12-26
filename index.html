@@ -167,7 +167,7 @@ details[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
     <div class="kolommen">
       <div class="blok">
         <button class="stand" data-a="tab" data-v="aanmeldingen" id="standO"></button>
-        <button class="vuur" id="vuur" aria-label="Kampvuur"><canvas id="vuurdoek"></canvas><span><b id="vuurkop"></b><span id="vuurtekst" style="all:unset"></span></span></button>
+        <div class="vuur" id="vuur"><canvas id="vuurdoek" role="img" aria-label="Kampvuur"></canvas><button class="infoknop" data-a="vuurinfo" aria-label="Uitleg over het kampvuur">i</button><div class="onderschrift"><b id="vuurkop"></b><span id="vuurtekst"></span><small id="vuurnog"></small></div></div>
         <div style="margin-top:30px"><h2>Nu te doen</h2><div class="kaart"><ul class="taken" id="nu"></ul></div><button class="meer" data-a="tab" data-v="taken">Alle taken →</button></div>
         <div style="margin-top:22px"><h2>Taken per persoon</h2><div class="kaart" id="personen"></div></div>
       </div>
@@ -290,6 +290,14 @@ textarea{resize:none;line-height:1.4;display:block}
   <button class="knop rood">Taak opslaan</button>
 </form></dialog>
 
+<dialog id="d-vuur" aria-label="Uitleg kampvuur"><div class="in">
+  <div class="kopr"><h2>Zo werkt het kampvuur</h2><button class="sluit" data-a="sluit" aria-label="Sluiten"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p style="margin:0"><b>Elke taak die we afronden is een blok hout op het vuur.</b> Hoe meer taken klaar zijn, hoe groter het vuur wordt. Alle taken van de hele kampleiding tellen mee, dus we stoken samen.</p>
+  <p style="margin:0;font-weight:600" id="v-stand"></p>
+  <ul class="trap" id="v-trap"></ul>
+  <p class="klein" style="margin:0">Tik op het vuur voor vonken.</p>
+</div></dialog>
+
 <dialog id="d-wie" aria-label="Wie ben jij?"><div class="in">
   <div class="kopr"><h2>Wie ben jij?</h2><button class="sluit" data-a="sluit" aria-label="Sluiten"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p style="margin:0">Dan weet de app welke taken van jou zijn. Iedereen kiest dit op zijn eigen telefoon.</p>
@@ -367,6 +375,13 @@ function stand(el,knop){
   const n=S.kids.length,d=doel(),p=Math.round(n/d*100),r=d-n;
   el.innerHTML=`<div class="groot"><span>${n}</span><small>van ${d} kids</small><span class="pct">${p}%</span></div><div class="balk" role="progressbar" aria-valuemin="0" aria-valuemax="${d}" aria-valuenow="${n}" aria-label="Aanmeldingen">${FX.balk(n,d,U.nieuwN||0)}</div><p>${r>0?`Nog ${r} te gaan`:'Doel gehaald!'}${knop?'. Bekijk wie er meegaan →':''}</p>`}
 
+/* kampvuur: elke klare taak is een blok hout */
+const TRAP=[['Eerste vlammetje',0],['Klein vuurtje',.1],['Lekker kampvuur',.3],['Groot vuur',.55],['Reuzenvuur',.8],['Vuur tot aan de sterren',1]];
+const vanaf=(f,al)=>Math.max(1,Math.ceil(f*al-1e-9));
+function vuurstand(af,al){let i=-1;TRAP.forEach(([,f],k)=>{if(al&&af>=vanaf(f,al))i=k});const v=TRAP[i+1];return{i,nu:i<0?'Nog geen hout':TRAP[i][0],volgende:v?.[0],nog:v?vanaf(v[1],al)-af:0}}
+function tekenVuurinfo(){const af=S.taken.filter(t=>t.status==='klaar').length,al=S.taken.length,h=vuurstand(af,al);
+  $('v-stand').textContent=`Nu: ${af} van ${al} taken klaar.`+(h.volgende?` Nog ${h.nog} tot ${h.volgende}.`:'');
+  $('v-trap').innerHTML=TRAP.map(([n,f],i)=>`<li class="${i===h.i?'nu':i<h.i?'gehad':''}"><svg viewBox="0 0 24 24" style="transform:scale(${.5+i*.1})"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2.500-6 1.500 1 2 2 2 3 1.500-2 2-5 1.500-9z" fill="${i<=h.i?'#e8641b':'#c9cec7'}"/><path d="M12 12c.5 2 2.500 2.500 2.500 5a2.500 2.500 0 0 1-5 0c0-2 2-3 2.500-5z" fill="${i<=h.i?'#ffd35a':'#e6e9e4'}"/></svg><span>${n}</span><span>vanaf ${vanaf(f,al||1)}</span></li>`).join('')}
 /* ---------- schermen ---------- */
 function teken(){
   const v=vandaag(),open=S.taken.filter(t=>t.status!=='klaar').sort(opDatum);
@@ -384,7 +399,7 @@ function teken(){
   const zk=S.taken.filter(t=>t.stand===true).sort((a,b)=>(a.status==='klaar')-(b.status==='klaar')||opDatum(a,b));
   $('zaken').innerHTML=zk.map(t=>{const k=t.status==='klaar'?'ok':t.status==='bezig'?'bezig':'',l=t.status!=='klaar'&&geldig(t.deadline)&&t.deadline<v;return `<button class="zaak" data-a="taak" data-id="${E(t.id)}"><span><b>${E(t.titel)}</b><small>${E([wie(t).join(', ')||'Nog niemand',geldig(t.deadline)?(t.circa?'± ':'')+kort(t.deadline):'geen datum'].join(', '))}</small></span><span class="st ${l?'laat':k}">${l?'Te laat':STATEN[t.status]||STATEN.open}</span></button>`}).join('')||'<p class="leeg">Nog niets. Tik op Toevoegen, of zet in een taak “Toon bij Stand van zaken” aan.</p>';
   const af0=S.taken.filter(t=>t.status==='klaar').length,al0=S.taken.length;
-  if(U.binnen){FX.vuur.zet(af0,al0,leiding().length);const p=al0?af0/al0:0;$('vuurkop').textContent=!af0?'Nog geen hout':p<.1?'Eerste vlammetje':p<.3?'Klein vuurtje':p<.55?'Lekker kampvuur':p<.8?'Groot vuur':p<1?'Reuzenvuur':'Alles klaar!';$('vuurtekst').textContent=af0?`${af0} van ${al0} klaar`:'Vink een taak af'}
+  if(U.binnen){FX.vuur.zet(af0,al0,leiding().length);const h=vuurstand(af0,al0);$('vuurkop').textContent=h.nu;$('vuurtekst').textContent=`${af0} van ${al0} klaar`;$('vuurnog').textContent=h.volgende?`Nog ${h.nog} ${h.nog===1?'taak':'taken'} tot ${h.volgende}`:'Alles is klaar. Op naar kamp!'}
   /* taken per persoon */
   const rang=t=>t.status==='klaar'?3:t.status==='bezig'?2:geldig(t.deadline)&&t.deadline<v?0:1;
   const groep=[...leiding().map(n=>[n,S.taken.filter(t=>t.wie?.[n]===true),'p:'+n]).sort((a,b)=>b[1].filter(t=>t.status!=='klaar').length-a[1].filter(t=>t.status!=='klaar').length||a[0].localeCompare(b[0])),[ALLEN,S.taken.filter(t=>t.wie?.[ALLEN]===true),'p:'+ALLEN],['Niemand',S.taken.filter(t=>!wie(t).length),'vrij']];
@@ -497,7 +512,7 @@ const A={
   maand:b=>{U.am=b.dataset.v;U.dag=null;teken();if(U.av==='lijst')$('m-'+U.am)?.scrollIntoView({block:'start',behavior:'smooth'})},
   stap:b=>{U.am=plus(U.am,+b.dataset.v);U.dag=null;teken()}, dag:b=>{U.dag=U.dag===b.dataset.v?null:b.dataset.v||null;teken()},
   weergave:b=>{U.av=b.dataset.v;U.dag=null;teken()}, mijnag:()=>alsIk(()=>{U.mijnag=!U.mijnag;teken()}),
-  persoon:b=>{U.filter=b.dataset.v;naar('taken')}, lucht:()=>FX.wissel(), bus:()=>toast(`Nog ${Math.max(0,dagen(vandaag(),START))} dagen rijden tot kamp`),
+  persoon:b=>{U.filter=b.dataset.v;naar('taken')}, vuurinfo:()=>{tekenVuurinfo();dlg('d-vuur')}, lucht:()=>FX.wissel(), bus:()=>toast(`Nog ${Math.max(0,dagen(vandaag(),START))} dagen rijden tot kamp`),
   tent:b=>{const k=S.kids.find(x=>x.id===b.dataset.id);if(k)FX.tent([voornaam(k)],S.kids.length,doel())}, vuurwerk:()=>FX.vuurwerk(S.kids.length>=doel()?S.kids.length:doel(),doel(),S.kids.length<doel()),
   mijn:()=>{U.filter='mij';naar('taken')}, zetcat:b=>bewaar('taken/'+U.taak,'update',{cat:b.dataset.v}), ncat:b=>{U.ncat=b.dataset.v;tekenNwie()},
   geendatum:()=>{$('t-datum').value='';bewaar('taken/'+U.taak,'update',{deadline:'',tijd:'',circa:false})},
