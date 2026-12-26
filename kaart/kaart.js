@@ -156,7 +156,7 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)A[b.dataset.k]?.(b)});
 /* paneel: sleep omlaag om de hele kaart te zien, omhoog voor de lange lijst */
 const pn=$('paneel'),STAND=['dicht','half','hoog'];
-function zetHoogte(s){const anders=s!==U.stand;U.stand=s;pn.classList.remove('sleept');pn.style.height='';pn.classList.toggle('hoog',s==='hoog');pn.classList.toggle('dicht',s==='dicht');$('greep').setAttribute('aria-expanded',s!=='dicht');if(s==='dicht')$('inhoud').scrollTop=0;if(anders)setTimeout(()=>K?.pas(),310)}
+function zetHoogte(s){const anders=s!==U.stand;U.stand=s;pn.classList.remove('sleept');pn.style.height='';pn.classList.toggle('hoog',s==='hoog');pn.classList.toggle('dicht',s==='dicht');$('greep').setAttribute('aria-expanded',s!=='dicht');if(s==='dicht')$('inhoud').scrollTop=0;if(anders){window.GEVOEL?.tril('licht');setTimeout(()=>K?.pas(),310)}}
 let sl=null,net=0;const smal=()=>innerWidth<900;
 const pak=y=>{sl={y,h:pn.offsetHeight,l:y,t:performance.now(),v:0,los:false}};
 const sleep=y=>{if(!sl)return;if(!sl.los&&Math.abs(y-sl.y)<6)return;if(!sl.los){sl.los=true;pn.classList.add('sleept')}const n=performance.now();sl.v=sl.v*.5+(y-sl.l)/Math.max(1,n-sl.t)*.5;sl.l=y;sl.t=n;const m=$('vlak').offsetHeight;pn.style.height=Math.max(60,Math.min(m*.82,sl.h+sl.y-y))+'px'};
@@ -177,6 +177,7 @@ $('k-avond').onclick=()=>{U.avond=!U.avond;zetAvond()};
 $('k-boom').onclick=()=>{U.bomen=!U.bomen;K?.bomen(U.bomen);$('k-boom').setAttribute('aria-pressed',U.bomen)};
 const rond=v=>Math.round(v*10)/10;
 function opTik(t){
+  if(t?.plek)window.GEVOEL?.tril('licht');
   if(!t){return}
   if(U.zet){if(!t.plek||!getal(t.x)){toast('Tik op een gekleurde plek of open eerst het gebouw.');return}const id=U.zet;zetStand(null);zetHoogte('half');if(U.plek!==t.plek)naarPlek(t.plek);bewaar(id,'update',{plek:t.plek,x:rond(t.x),y:rond(t.y)});return}
   if(!t.plek)return;

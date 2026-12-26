@@ -1,6 +1,6 @@
 /* Eerst het net, anders de bewaarde versie: updates komen meteen door, en de app opent ook zonder internet. */
 importScripts('pluim.js');
-const V='velokamp-7',S=['./','config.js','opslag.js','pluim.js','meldingen.js','pluim-blij.svg','pluim-streng.svg','effecten.js','golf.svg','schild.png','logo.svg','logo-192.png','manifest.webmanifest','kaart/kaart.css','kaart/kaart.js','kaart/terrein.js','kaart/data.js','kaart/three.min.js','kaart/OrbitControls.js'];
+const V='velokamp-8',S=['./','config.js','opslag.js','pluim.js','meldingen.js','pluim-blij.svg','pluim-streng.svg','effecten.js','gevoel.js','golf.svg','schild.png','logo.svg','logo-192.png','manifest.webmanifest','kaart/kaart.css','kaart/kaart.js','kaart/terrein.js','kaart/data.js','kaart/three.min.js','kaart/OrbitControls.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(S)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='velokamp-instel').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;

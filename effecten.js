@@ -63,7 +63,7 @@ function stap(nu){
 function knal(a,c){const k=KL[Math.floor(R(0,6))],k2=Math.random()<.5?'#fff3c4':KL[Math.floor(R(0,6))],n=64;for(let i=0;i<n;i++){const h=i/n*TAU,v=R(150,330);P.push({s:'vonk',x:a,y:c,vx:Math.cos(h)*v,vy:Math.sin(h)*v,g:120,r:0,vr:0,d:R(1.6,3),k:i%3?k:k2,l:R(.9,1.7)})}}
 let punt=[innerWidth/2,innerHeight/2];addEventListener('pointerdown',e=>{punt=[e.clientX,e.clientY]},true);
 
-function vink(){if(stil())return;const[a,c]=punt,b=innerWidth;try{navigator.vibrate?.(20)}catch{}
+function vink(){if(stil())return;const[a,c]=punt,b=innerWidth;try{window.GEVOEL?.tril('sterk')}catch{}
   for(let i=0;i<70;i++){const h=R(-Math.PI*.95,-Math.PI*.05),v=R(200,720);P.push({s:'conf',x:a,y:c,vx:Math.cos(h)*v,vy:Math.sin(h)*v,g:620,r:R(0,6),vr:R(-9,9),d:R(7,13),k:KL[i%KL.length],l:R(1.6,2.8)})}
   for(let i=0;i<12;i++){const links=i%2;P.push({s:'shuttle',x:i<4?a:links?-20:b+20,y:i<4?c:innerHeight*R(.55,.85),vx:i<4?R(-260,260):(links?1:-1)*R(260,620),vy:R(-900,-560),g:680,r:0,vr:0,d:R(1.1,1.8),k:'',l:3.2,wacht:i<4?0:R(0,.35)})}
   gooi()}
@@ -209,7 +209,7 @@ const bus=(()=>{
 let zelf=null;
 function zon(d=new Date()){const dag=(d-new Date(d.getFullYear(),0,0))/864e5,b=TAU*(dag-81)/365,eot=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b),dec=.4093*Math.sin(b),la=52*Math.PI/180,u=Math.acos(Math.max(-1,Math.min(1,(Math.sin(-.0145)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec)))))*12/Math.PI,mid=12-4.3/15-eot/60-d.getTimezoneOffset()/60;return[mid-u,mid+u]}
 function moment(d=new Date()){const[o,n]=zon(d),h=d.getHours()+d.getMinutes()/60;return h<o-.5||h>n+.6?'nacht':h<o+.4||h>n-.5?'schemer':'dag'}
-function lucht(){const k=document.querySelector('header'),m=zelf||moment();k.classList.toggle('nacht',m==='nacht');k.classList.toggle('schemer',m==='schemer')}
+function lucht(){const k=document.querySelector('header'),m=zelf||moment();k.classList.toggle('nacht',m==='nacht');k.classList.toggle('schemer',m==='schemer');document.documentElement.dataset.lucht=m}
 function wissel(){const k=document.querySelector('header');zelf=k.classList.contains('nacht')?'dag':'nacht';lucht()}
 (()=>{const k=document.querySelector('header'),l=maak('<div class="lucht" aria-hidden="true"><div class="avond"></div><div class="golf"></div></div>');
   for(let i=0;i<44;i++){const s=R(1,2.8);l.append(maak(`<i class="ster" style="left:${R(0,100)}%;top:${R(0,88)}%;width:${s}px;height:${s}px;--t:${R(2,5.5)}s;--w:-${R(0,5)}s"></i>`))}

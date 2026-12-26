@@ -16,6 +16,7 @@ In deze map staat alleen de app. Taken, namen en aanmeldingen staan **niet** op 
 | `index.html` | De app |
 | `opslag.js` | Inloggen, gegevens ophalen en opslaan, installeren |
 | `effecten.js` | Kampvuur, confetti, tentje, vuurwerk, busje, dag en nacht |
+| `gevoel.js` | Trillingen bij knoppen, indrukken, en de strakke bovenkant op iPhone |
 | `pluim.js` | De teksten van Pluim, de shuttle die je herinnert |
 | `meldingen.js` | Meldingen aan- en uitzetten |
 | `sw.js` | Offline openen en meldingen tonen |

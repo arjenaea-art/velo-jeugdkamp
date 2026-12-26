@@ -75,13 +75,14 @@ function tip(){
   document.getElementById('installeer')?.remove();if(alsApp()||LS('geentip')||!matchMedia('(pointer:coarse)').matches)return;
   const ios=isIos();
   const t=el(`<div id="installeer"><p><b>Zet de app op je telefoon</b><br>${vraagInstal?'Dan open je hem net als een gewone app.':ios?'Tik onderin Safari op Deel en dan op “Zet op beginscherm”. De app vraagt daarna nog één keer om de teamcode. Alleen zo kun je ook meldingen krijgen.':'Open het menu van je browser (⋮) en kies “App installeren” of “Toevoegen aan startscherm”.'}</p><div class="chips">${vraagInstal?'<button class="chip" data-i="ja">Installeren</button>':ios?'<button class="chip" data-i="code">Kopieer teamcode</button>':''}<button class="chip" data-i="nee">Niet nu</button></div></div>`);
-  t.addEventListener('click',async e=>{const i=e.target.dataset?.i;if(i==='nee'){LZ('geentip','1');t.remove()}if(i==='ja'){vraagInstal.prompt();vraagInstal=null;t.remove()}if(i==='code')try{await navigator.clipboard.writeText(code);e.target.textContent='Gekopieerd'}catch{e.target.textContent=code}});
+  t.addEventListener('click',async e=>{const kn=e.target.closest('[data-i]'),i=kn?.dataset.i;if(i==='nee'){LZ('geentip','1');t.remove()}if(i==='ja'){vraagInstal.prompt();vraagInstal=null;t.remove()}if(i==='code')try{await navigator.clipboard.writeText(code);kn.textContent='Gekopieerd'}catch{kn.textContent=code}});
   document.querySelector('main').prepend(t)}
 addEventListener('DOMContentLoaded',()=>{
-  const k=el(`<div class="appknoppen"><button class="chip" data-i="deel">App delen met kampleiding</button><button class="chip" data-i="uit">Uitloggen</button></div>`);
-  k.addEventListener('click',async e=>{const i=e.target.dataset?.i;if(i==='uit')uitloggen();if(i==='deel'){const url=location.origin+location.pathname+'#code='+code;
+  const k=el(`<div class="appknoppen"><button class="chip" data-i="deel">App delen met kampleiding</button><button class="chip" data-i="tril"></button><button class="chip" data-i="uit">Uitloggen</button></div>`);
+  const tr=k.querySelector('[data-i=tril]'),trT=()=>{const G=window.GEVOEL;tr.hidden=!G?.kan;tr.textContent=`Trillingen ${G?.aan()?'uit':'aan'}zetten`};trT();
+  k.addEventListener('click',async e=>{const kn=e.target.closest('[data-i]'),i=kn?.dataset.i;if(i==='tril'){GEVOEL.zet(!GEVOEL.aan());trT()}if(i==='uit')uitloggen();if(i==='deel'){const url=location.origin+location.pathname+'#code='+code;
     if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:'Kampleijers',text:'Kampleijers, onze app voor VELO Jeugdkamp 2027. Alleen voor ons, dus niet doorsturen.',url}).catch(()=>{});
-    else try{await navigator.clipboard.writeText(url);e.target.textContent='Link gekopieerd'}catch{e.target.textContent=url}}});
+    else try{await navigator.clipboard.writeText(url);kn.textContent='Link gekopieerd'}catch{kn.textContent=url}}});
   document.querySelector('#d-wie .in').append(k);
   if(!API)toonSlot('De opslag is nog niet gekoppeld.');
   else if(!code)toonSlot();
