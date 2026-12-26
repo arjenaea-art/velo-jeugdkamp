@@ -17,7 +17,8 @@ async function vraag(body){
   const stop=new AbortController(),t=setTimeout(()=>stop.abort(),30000);
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify({code,...body}),signal:stop.signal,redirect:'follow'});const j=await r.json();if(j.fout)throw{code:j.fout};return j}
   catch(e){throw e?.code&&typeof e.code==='string'?e:{code:'unavailable'}}finally{clearTimeout(t)}}
-function neem(j){vers=true;stand=j.stand;if(j.docs){server={};for(const [p,t] of j.docs)try{server[p]=JSON.parse(t)}catch{}LZ('kopie',JSON.stringify(server))}}
+let pushSleutel='';
+function neem(j){vers=true;if(j.push!==undefined&&j.push!==pushSleutel){pushSleutel=j.push;setTimeout(()=>dispatchEvent(new Event('velo-push')))}stand=j.stand;if(j.docs){server={};for(const [p,t] of j.docs)try{server[p]=JSON.parse(t)}catch{}LZ('kopie',JSON.stringify(server))}}
 const beeld=()=>{const b={...server};for(const o of wacht){if(o.op==='delete')delete b[o.pad];else if(o.op==='set')b[o.pad]=o.data;else if(b[o.pad])b[o.pad]=samen(kopie(b[o.pad]),kopie(o.data))}return b};
 function meld(){const b=beeld();luister.forEach(l=>l(b))}
 
@@ -63,15 +64,17 @@ async function probeer(){
   try{neem(await vraag({actie:'lees',stand:''}));LZ('code',code);document.getElementById('slot')?.remove();klaar();meld();return true}
   catch(e){const t=e.code==='code'?'Deze code klopt niet.':e.code==='niet_ingesteld'?'De opslag is nog niet ingesteld.':'Geen verbinding met de opslag. Probeer het zo opnieuw.';
     if(e.code==='code'){code=null;LZ('code',null);LZ('kopie',null);toonSlot(t)}else if(document.getElementById('slot')||!Object.keys(server).length)toonSlot(t);return false}}
-function uitloggen(t){code=null;server={};stand='';LZ('code',null);LZ('kopie',null);if(t)toonSlot(t);else location.reload()}
+function uitloggen(t){const w=window.KAMP?.bijUit?.();if(!t&&w){Promise.race([w,new Promise(r=>setTimeout(r,2500))]).finally(()=>{LZ('code',null);LZ('kopie',null);location.reload()});return}code=null;server={};stand='';LZ('code',null);LZ('kopie',null);if(t)toonSlot(t);else location.reload()}
 
 /* ---------- installeren en delen ---------- */
 let vraagInstal=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();vraagInstal=e;tip()});
+const isIos=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+window.KAMP={vraag,LS,LZ,el,isIos,alsApp:()=>alsApp(),code:()=>code,sleutel:()=>pushSleutel,ingelogd};
 const alsApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function tip(){
   document.getElementById('installeer')?.remove();if(alsApp()||LS('geentip')||!matchMedia('(pointer:coarse)').matches)return;
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-  const t=el(`<div id="installeer"><p><b>Zet de app op je telefoon</b><br>${vraagInstal?'Dan open je hem net als een gewone app.':ios?'Tik onderin Safari op Deel en dan op “Zet op beginscherm”. De app vraagt daarna nog één keer om de teamcode.':'Open het menu van je browser (⋮) en kies “App installeren” of “Toevoegen aan startscherm”.'}</p><div class="chips">${vraagInstal?'<button class="chip" data-i="ja">Installeren</button>':ios?'<button class="chip" data-i="code">Kopieer teamcode</button>':''}<button class="chip" data-i="nee">Niet nu</button></div></div>`);
+  const ios=isIos();
+  const t=el(`<div id="installeer"><p><b>Zet de app op je telefoon</b><br>${vraagInstal?'Dan open je hem net als een gewone app.':ios?'Tik onderin Safari op Deel en dan op “Zet op beginscherm”. De app vraagt daarna nog één keer om de teamcode. Alleen zo kun je ook meldingen krijgen.':'Open het menu van je browser (⋮) en kies “App installeren” of “Toevoegen aan startscherm”.'}</p><div class="chips">${vraagInstal?'<button class="chip" data-i="ja">Installeren</button>':ios?'<button class="chip" data-i="code">Kopieer teamcode</button>':''}<button class="chip" data-i="nee">Niet nu</button></div></div>`);
   t.addEventListener('click',async e=>{const i=e.target.dataset?.i;if(i==='nee'){LZ('geentip','1');t.remove()}if(i==='ja'){vraagInstal.prompt();vraagInstal=null;t.remove()}if(i==='code')try{await navigator.clipboard.writeText(code);e.target.textContent='Gekopieerd'}catch{e.target.textContent=code}});
   document.querySelector('main').prepend(t)}
 addEventListener('DOMContentLoaded',()=>{

@@ -40,6 +40,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <style>body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}header{padding-top:env(safe-area-inset-top)}@media(max-width:899px){nav{padding-bottom:env(safe-area-inset-bottom)}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}</style>
 <script src="config.js"></script>
 <script src="opslag.js"></script>
+<script src="pluim.js"></script>
+<script src="meldingen.js"></script>
 </head>
 <body>
 
@@ -507,7 +509,7 @@ function tekenNwie(){$('n-wie').innerHTML=[...leiding(),ALLEN].map(n=>`<button t
 const dlg=i=>{const d=$(i);if(!d.open)d.showModal()};
 function alsIk(f){if(U.ik)f();else{U.wacht=f;tekenWie();dlg('d-wie')}}
 function kiesIk(n){U.ik=n;try{localStorage.setItem('velokamp-ik',n)}catch{}
-  if(mijnDoc)db.doc(mijnDoc).set({naam:n}).catch(()=>{});$('d-wie').close();const f=U.wacht;U.wacht=null;if(f)f();teken()}
+  if(mijnDoc)db.doc(mijnDoc).set({naam:n}).catch(()=>{});dispatchEvent(new Event('velo-ik'));$('d-wie').close();const f=U.wacht;U.wacht=null;if(f)f();teken()}
 function status(id,s){const t=S.taken.find(x=>x.id===id);if(!t)return;const oud=t.status||'open';if(oud===s)return;if(s==='klaar')FX.vink();
   bewaar('taken/'+id,'update',{status:s}).then(ok=>ok&&s==='klaar'&&toast('Taak klaar',()=>bewaar('taken/'+id,'update',{status:oud})))}
 function naar(t,scroll=true){if(t==='agenda')$('route').dataset.rij='1';U.tab=TITELS[t]?t:'overzicht';if(location.hash.slice(1)!==U.tab)try{history.replaceState(null,'','#'+U.tab)}catch{location.hash=U.tab}teken();if(scroll)scrollTo(0,0)}
@@ -548,8 +550,8 @@ $('t-titel').addEventListener('change',e=>{const w=e.target.value.replace(/\s+/g
 $('t-titel').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('t-datum').addEventListener('change',e=>{const w=e.target.value;if((geldig(w)||(w===''&&!e.target.validity.badInput))&&U.taak)bewaar('taken/'+U.taak,'update',{deadline:w,circa:false})});
 $('t-opm').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();plaats()}});
-$('f-nieuw').addEventListener('submit',async e=>{e.preventDefault();const titel=$('n-titel').value.trim(),deadline=$('n-datum').value;if(!titel)return;if(deadline&&!geldig(deadline)){toast('Die datum klopt niet.');return}
-  if(await bewaar('taken/'+nieuwId(),'set',{titel,deadline,circa:false,cat:U.ncat,stand:U.nstand,status:'open',wie:Object.fromEntries(U.nwie.map(n=>[n,true])),bron:U.ik?`toegevoegd door ${U.ik}`:'toegevoegd in de app'})){$('f-nieuw').reset();$('d-nieuw').close();toast('Taak toegevoegd')}});
+$('f-nieuw').addEventListener('submit',async e=>{e.preventDefault();const titel=$('n-titel').value.trim(),deadline=$('n-datum').value;if(!titel||U.slaatOp)return;if(deadline&&!geldig(deadline)){toast('Die datum klopt niet.');return}
+  U.slaatOp=true;const gelukt=await bewaar('taken/'+nieuwId(),'set',{titel,deadline,circa:false,cat:U.ncat,stand:U.nstand,status:'open',wie:Object.fromEntries(U.nwie.map(n=>[n,true])),bron:U.ik?`toegevoegd door ${U.ik}`:'toegevoegd in de app'});U.slaatOp=false;if(gelukt){$('f-nieuw').reset();$('d-nieuw').close();toast('Taak toegevoegd')}});
 $('f-naam').addEventListener('submit',async e=>{e.preventDefault();const n=$('w-naam').value.trim();if(!n)return;
   if(!leiding().includes(n)&&!(S.config.leiding&&await bewaar('config/main','update',{leiding:[...leiding(),n]})))return;$('w-naam').value='';kiesIk(n)});
 $('persoon').addEventListener('change',e=>{U.filter=e.target.value?'p:'+e.target.value:'alles';e.target.blur();teken()});
@@ -615,6 +617,7 @@ function start(d){
   if(d?.taak){const wacht=setInterval(()=>{if(S.taken.length){clearInterval(wacht);if(S.taken.some(t=>t.id===d.taak)){openTaak(d.taak);$('t-opm').value=d.opm||''}}},200);setTimeout(()=>clearInterval(wacht),15000)}
   FX.vuur.koppel($('vuurdoek'));tik();setInterval(tik,1000);
   verbind()}
+addEventListener('velo-taak',e=>{const id=e.detail,w=setInterval(()=>{if(S.taken.length){clearInterval(w);if(S.taken.some(t=>t.id===id)){document.querySelectorAll('dialog[open]').forEach(d=>d.close());openTaak(id)}}},200);setTimeout(()=>clearInterval(w),15000)});
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({U:{filter:U.filter,later:U.later,tab:U.tab,nwie:U.nwie,ncat:U.ncat,nstand:U.nstand,av:U.av,am:U.am},taak:U.taak,opm:$('t-opm').value,nieuw:$('d-nieuw').open?[$('n-titel').value,$('n-datum').value]:null}));
 hot?.ready?hot.ready(start):start(hot?.data);
