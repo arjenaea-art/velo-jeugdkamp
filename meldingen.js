@@ -20,9 +20,9 @@ async function meldAan(){
   const k=sleutelBytes(K.sleutel()),r=await navigator.serviceWorker.ready;let s=await r.pushManager.getSubscription();
   if(s&&!gelijk(s.options?.applicationServerKey,k)){await s.unsubscribe();s=null}
   s??=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
-  await K.vraag({actie:'meld_aan',endpoint:s.endpoint,naam:ik()});
+  const a=await K.vraag({actie:'meld_aan',endpoint:s.endpoint,naam:ik()});
   await bewaar({api:window.KAMP_API,code:K.code(),endpoint:s.endpoint});
-  LZ('meld',JSON.stringify({naam:ik(),dag:new Date().toDateString(),ep:s.endpoint,code:K.code()}));return s}
+  LZ('meld',JSON.stringify({naam:ik(),dag:new Date().toDateString(),ep:s.endpoint,code:K.code(),alles:a.alles===true}));return s}
 const stand=()=>{try{return JSON.parse(LS('meld')||'null')}catch{return null}};
 
 const TXT={aan:'Het aanzetten lukte niet. Controleer je internet en probeer het opnieuw.',proef:'De proefmelding kwam niet weg. Probeer het zo opnieuw.'};
@@ -39,7 +39,7 @@ function kaart(inDialoog){
   const N=n.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),s=stand(),mk=(m,h,k='')=>el(`<div class="pluim">${PL(m)}<p>${h}${fout?`<br><span role="alert" style="color:var(--geel);font-weight:600">${fout}</span>`:''}</p>${k?`<div class="kn">${k}</div>`:''}</div>`);
   if(!kan())return inDialoog?mk('blij',K.isIos()&&!K.alsApp()?'<b>Meldingen van Pluim</b>Op een iPhone werkt dat pas als de app op je beginscherm staat. Tik in Safari op Deel en dan op “Zet op beginscherm”.':'<b>Meldingen van Pluim</b>Deze browser kan geen meldingen sturen. Probeer het op je telefoon.'):null;
   if(Notification.permission==='denied')return inDialoog?mk('streng','<b>Pluim mag niks zeggen</b>Meldingen staan geblokkeerd. Zet ze aan in de instellingen van je telefoon, bij Kampleijers.'):null;
-  if(s&&Notification.permission==='granted')return inDialoog?mk('blij',`<b>Pluim houdt ${N} in de gaten</b>Je krijgt een melding 3 dagen en 1 dag voor je deadlines, rond kwart over vijf.`,'<button data-m="proef">Stuur een proefmelding</button><button class="z" data-m="uit">Zet uit</button>'):null;
+  if(s&&Notification.permission==='granted')return inDialoog?mk('blij',`<b>Pluim houdt ${N} in de gaten</b>Je krijgt een melding 3 dagen en 1 dag voor ${s.alles?'elke deadline, ook die van de rest':'je deadlines'}, rond kwart over vijf.`,'<button data-m="proef">Stuur een proefmelding</button><button class="z" data-m="uit">Zet uit</button>'):null;
   if(!inDialoog&&LS('meldnee'))return null;
   return mk('blij',`<b>Hoi ${N}, ik ben Pluim</b>Zal ik je helpen herinneren? Ik stuur een melding 3 dagen en 1 dag voor je deadlines. Heel rustig. Meestal.`,`<button data-m="aan">Meldingen aan</button>${inDialoog?'':'<button class="z" data-m="nee">Nee, ik onthoud alles</button>'}`)}
 function teken(){document.querySelectorAll('.pluim').forEach(x=>x.remove());
@@ -50,7 +50,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-m]');if(
 
 /* bij openen, bij een andere naam en bij een nieuwe teamcode opnieuw doorgeven */
 async function bijwerken(){teken();const s=stand();if(!s||!kan()||Notification.permission!=='granted'||!ik()||!K.sleutel()||!K.code())return;
-  if(s.naam!==ik()||s.dag!==new Date().toDateString()||s.code!==K.code())try{await meldAan();teken()}catch{}}
+  if(s.naam!==ik()||s.dag!==new Date().toDateString()||s.code!==K.code()||s.alles===undefined)try{await meldAan();teken()}catch{}}
 addEventListener('velo-push',()=>K.ingelogd.then(bijwerken));addEventListener('velo-ik',bijwerken);
 
 /* op een melding getikt: open die taak */

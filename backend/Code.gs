@@ -17,10 +17,11 @@ function start() {
   data.getRange('A1:B1').setValues([['pad', 'inhoud']]).setFontWeight('bold');
   data.setFrozenRows(1);
   var ins = ss.insertSheet('Instellingen');
-  ins.getRange('A1:B3').setNumberFormat('@').setValues([
+  ins.getRange('A1:B4').setNumberFormat('@').setValues([
     ['Teamcode', nieuweCode_()],
     ['ID aanmeldspreadsheet', ''],
-    ['Tabblad aanmeldingen', 'Formulierreacties 1']]);
+    ['Tabblad aanmeldingen', 'Formulierreacties 1'],
+    ['Meldingen voor alle taken (namen, met komma)', '']]);
   ins.getRange('A5').setValue('Teamcode wijzigen? Pas B1 aan. Iedereen moet dan opnieuw inloggen.');
   p.setProperty('SHEET', ss.getId());
   meldingenKlaarzetten_(p);
@@ -133,7 +134,8 @@ function haalAanmeldingen_(blad, bron, tab) {
 /* ================= meldingen op de telefoon =================
  * Elke dag rond 17:15 kijkt stuurMeldingen() wie over 3 dagen of morgen een deadline heeft.
  * Er gaat alleen een leeg seintje via Google, Apple of Mozilla. De app haalt daarna zelf met
- * de teamcode op wat er te melden is, dus namen en taken gaan niet via die bedrijven. */
+ * de teamcode op wat er te melden is, dus namen en taken gaan niet via die bedrijven.
+ * Iedereen krijgt zijn eigen taken en die van Iedereen. Wie in Instellingen B4 staat, krijgt alle taken. */
 var DAGEN = [1, 3];
 var PUSHDIENST = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\/[^\s]{10,900}$/;
 
@@ -165,7 +167,7 @@ function melding_(ss, blad, v, code) {
       var rij = zoekTelefoon_(m, ep), n = m.getLastRow();
       if (!rij && n > 150) return { fout: 'invalid_argument' };
       m.getRange(rij || n + 1, 1, 1, 4).setNumberFormat('@').setValues([[ep, naam, vinger_(schoon_(code)), vandaag_()]]);
-      return { ok: true };
+      return { ok: true, alles: alles_(ss, naam) };
     });
   }
   if (v.actie === 'meld_uit') return metSlot_(function () { var r = zoekTelefoon_(m, ep); if (r) m.deleteRow(r); return { ok: true }; });
@@ -173,9 +175,9 @@ function melding_(ss, blad, v, code) {
   if (!rij) return { fout: 'not_found' };
   if (v.actie === 'meld_proef') { c.put(k, '1', 180); return { ok: true, status: stuur_(ep, props, {}) }; }
   if (v.actie === 'meld_haal') {
-    var wie = String(m.getRange(rij, 2, 1, 1).getValues()[0][0]), dag = vandaag_();
-    if (c.get(k)) { c.remove(k); return { soort: 'proef', naam: wie, dag: dag }; }
-    return { soort: 'taken', naam: wie, dag: dag, taken: taken_(lees_(blad), wie, dag) };
+    var wie = String(m.getRange(rij, 2, 1, 1).getValues()[0][0]), dag = vandaag_(), alles = alles_(ss, wie);
+    if (c.get(k)) { c.remove(k); return { soort: 'proef', naam: wie, dag: dag, alles: alles }; }
+    return { soort: 'taken', naam: wie, dag: dag, alles: alles, taken: taken_(lees_(blad), wie, dag, alles) };
   }
   return { fout: 'invalid_argument' };
 }
@@ -189,7 +191,7 @@ function stuurMeldingen() {
   m.getRange(2, 1, n - 1, 3).getValues().forEach(function (r) {
     if (!r[0]) return;
     if (r[2] !== code) { weg.push(r[0]); return; }
-    if (!taken_(rijen, r[1], dag).length) return;
+    if (!taken_(rijen, r[1], dag, alles_(ss, r[1])).length) return;
     try { var s = stuur_(r[0], props, jwt); if (s === 404 || s === 410) weg.push(r[0]); else if (s >= 300) console.error('melding: status ' + s); }
     catch (f) { console.error('melding: ' + f); }
   });
@@ -202,18 +204,21 @@ function zoekTelefoon_(m, ep) {
   return 0;
 }
 function vandaag_() { return Utilities.formatDate(new Date(), 'Europe/Amsterdam', 'yyyy-MM-dd'); }
-function taken_(rijen, naam, dag) {
+function alles_(ss, naam) {
+  return String(ss.getSheetByName('Instellingen').getRange('B4:B4').getValues()[0][0]).toLowerCase().split(',').some(function (x) { return x.trim() && x.trim() === String(naam).toLowerCase(); });
+}
+function taken_(rijen, naam, dag, alles) {
   var uit = [], nu = Date.parse(dag + 'T00:00:00Z');
   rijen.forEach(function (r) {
     if (String(r[0]).indexOf('taken/') !== 0) return;
     var t; try { t = JSON.parse(r[1]); } catch (f) { return; }
-    if (t.status === 'klaar' || !t.wie || !/^20\d\d-\d\d-\d\d$/.test(t.deadline || '')) return;
-    var eigen = t.wie[naam] === true, samen = t.wie.Iedereen === true;
-    if (!eigen && !samen) return;
+    if (t.status === 'klaar' || !/^20\d\d-\d\d-\d\d$/.test(t.deadline || '')) return;
+    var w = t.wie || {}, wie = Object.keys(w).filter(function (x) { return w[x] === true; }), eigen = w[naam] === true, samen = w.Iedereen === true;
+    if (!eigen && !samen && !alles) return;
     var over = Math.round((Date.parse(t.deadline + 'T00:00:00Z') - nu) / 864e5);
-    if (DAGEN.indexOf(over) >= 0) uit.push({ id: String(r[0]).slice(6), titel: String(t.titel || 'Taak').slice(0, 120), over: over, samen: !eigen });
+    if (DAGEN.indexOf(over) >= 0) uit.push({ id: String(r[0]).slice(6), titel: String(t.titel || 'Taak').slice(0, 120), over: over, van: eigen ? 'eigen' : samen ? 'samen' : wie.length ? 'ander' : 'niemand', wie: wie.slice(0, 12) });
   });
-  return uit.sort(function (a, b) { return a.over - b.over || a.samen - b.samen; });
+  return uit.sort(function (a, b) { return a.over - b.over || (b.van === 'eigen') - (a.van === 'eigen'); });
 }
 
 /* ---------- seintje versturen: Web Push met een ondertekend bewijs (VAPID, ES256) ---------- */

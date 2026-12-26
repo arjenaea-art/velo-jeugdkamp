@@ -34,4 +34,6 @@ Teamcode gelekt? Pas hem aan op het tabblad Instellingen. Iedereen logt dan opni
 ## Meldingen
 Wie meldingen aanzet, krijgt er een 3 dagen en 1 dag voor een deadline. Via Google, Apple of Mozilla gaat alleen een leeg seintje. De app haalt de inhoud daarna zelf op met de teamcode. Op een iPhone werkt dit alleen als de app op het beginscherm staat.
 
+Iedereen krijgt meldingen voor de eigen taken en die van Iedereen. Wie op het tabblad Instellingen in cel B4 staat, krijgt ze voor alle taken.
+
 Nieuwe versie van `Code.gs`? Plak hem in het script, voer `start` uit en kies Implementeren > Implementaties beheren > potlood > Nieuwe versie. Het adres blijft dan gelijk.

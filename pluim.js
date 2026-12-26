@@ -1,5 +1,5 @@
 /* De teksten van Pluim, de shuttle die je aan je taken herinnert. Wordt gebruikt door de app en door de meldingen (sw.js).
-   {n} = naam, {t} = taak. Eerst de kop, dan de tekst. Aanvullen mag: hoe meer, hoe minder vaak dezelfde. */
+   {n} = naam, {t} = taak, {w} = van wie de taak is, {a} = aantal. Eerst de kop, dan de tekst. Aanvullen mag: hoe meer, hoe minder vaak dezelfde. */
 const PLUIM={
   drie:[
     ['{n}, nog 3 dagen 👀','“{t}” wacht op je. Ik ook. Ik knipper niet.'],
@@ -35,22 +35,49 @@ const PLUIM={
     ['Iedereen dacht dat iemand het deed','“{t}” moet morgen af. Ben jij iemand, {n}?'],
     ['Morgen, allemaal! 🚨','“{t}” is van iedereen. Dus niet van niemand.'],
     ['Groepsopdracht-alarm ⏰','“{t}” moet morgen af. Wees niet degene die alleen het voorblad deed, {n}.']],
+  /* voor wie alle taken in de gaten houdt */
+  ander3:[
+    ['Spionnenbericht 🕵️','“{t}” van {w} moet over 3 dagen af. Jij weet dit niet van mij.'],
+    ['Nog 3 dagen voor {w} 👀','“{t}” staat nog open. Ik kijk mee. Jij nu ook, {n}.'],
+    ['Even klikken, {n} 🤫','“{t}” is nog niet af. Nog 3 dagen. Vraag maar aan {w}.'],
+    ['Bericht voor kampbaas {n} 📋','“{t}” van {w}: nog 3 dagen. Een vriendelijk appje mag.'],
+    ['Niet jouw taak, wel jouw kamp','“{t}” ligt bij {w}. Nog 3 dagen.'],
+    ['Het vuur wacht op {w} 🔥','“{t}” moet er over 3 dagen op. Blaas jij even mee, {n}?'],
+    ['Coach {n}, time-out! 🏸','Nog 3 dagen voor “{t}” van {w}. Peptalk nodig?']],
+  ander1:[
+    ['Morgen al, en niet voor jou 🚨','“{t}” van {w} moet morgen af. Tijd voor een appje, {n}.'],
+    ['{n}, pak de megafoon 📣','“{t}” moet morgen af. Roep richting {w}.'],
+    ['Matchpoint voor {w} 🏸','“{t}” moet morgen klaar zijn. Jij bent de coach, {n}.'],
+    ['Ik sta op de stoep bij {w}','“{t}” moet morgen af. Kom je ook, {n}? Ik heb twee slaapzakken. ⛺'],
+    ['Kampbaas-alarm ⏰','“{t}” van {w} staat nog open. Morgen is de deadline.'],
+    ['Ik noem geen namen, {n}','Maar “{t}” moet morgen af en het rijmt op {w}.'],
+    ['Ik ben niet boos op {w}','Teleurgesteld ook niet. Nog niet. “{t}” moet morgen af.']],
+  niemand3:[
+    ['Deze is van niemand, {n} 👻','“{t}” moet over 3 dagen af en heeft nog geen naam. Wie krijgt hem?'],
+    ['Gratis af te halen 🎁','“{t}”. Zo goed als nieuw, nog van niemand. Nog 3 dagen.'],
+    ['Vrijwilliger gezocht 🙋','“{t}” moet over 3 dagen af. Ik zou het doen, maar ik heb geen armen.']],
+  niemand1:[
+    ['Morgen! En van niemand 🚨','“{t}” moet morgen af en heeft nog geen naam. Dat wordt dan jij, {n}.'],
+    ['Stilte op de baan 🦗','“{t}” moet morgen af en niemand heeft hem. {n}?'],
+    ['Wie niet kiest, is gekozen','“{t}” moet morgen af en is van niemand. Gefeliciteerd, {n}.']],
   meer:[
     ['{n}, ik heb een lijstje 📋',''],
     ['Het zijn er {a}, {n} 👀',''],
     ['Ga even zitten, {n}',''],
     ['{a} blokken hout voor het vuur 🔥','']],
   proef:[['Hoi {n}, ik ben Pluim 🏸','Ik meld me 3 dagen en 1 dag voor je deadlines. Negeren mag. Ik onthoud alles.']],
+  proefalles:[['Hoi kampbaas {n}, ik ben Pluim 🏸','Ik meld me 3 dagen en 1 dag voor elke deadline, ook die van de rest. Niemand ontsnapt.']],
   stil:[['Ik wilde iets zeggen 🪶','Maar ik kom er niet op. Kijk even in de app of er een deadline aankomt.']]
 };
-function pluimTekst(j){
+/* geeft een lijst berichten: tot 3 taken elk een eigen melding, daarboven één melding met een lijstje */
+function pluimBerichten(j){
   const kies=(l,s)=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}h^=h>>>15;return l[(h>>>0)%l.length]};
-  const n=j?.naam||'jij',vul=(p,t='',a='')=>p.map(x=>x.replaceAll('{n}',()=>n).replaceAll('{t}',()=>t).replaceAll('{a}',()=>a));
-  const maak=(p,mood,taak='')=>({kop:p[0],tekst:p[1],mood,taak});
-  if(j?.soort==='proef')return maak(vul(PLUIM.proef[0]),'blij');
-  const T=j?.taken||[];if(!T.length)return maak(vul(PLUIM.stil[0]),'blij');
-  const morgen=T.some(t=>t.over===1),mood=morgen?'streng':'blij';
-  if(T.length===1){const t=T[0];return maak(vul(kies(t.samen?(t.over===1?PLUIM.samen1:PLUIM.samen3):(t.over===1?PLUIM.morgen:PLUIM.drie),n+t.id+t.over),t.titel),mood,t.id)}
-  const r=T.slice(0,4).map(t=>`${t.over===1?'Morgen':'Over 3 dagen'}: ${t.titel}`);if(T.length>4)r.push(`En nog ${T.length-4}.`);
-  return{...maak(vul(kies(PLUIM.meer,n+j.dag),'',T.length),mood),tekst:r.join('\n')}
+  const n=j?.naam||'jij',en=l=>l.length>1?l.slice(0,-1).join(', ')+' en '+l[l.length-1]:l[0]||'niemand';
+  const maak=(p,mood,o={})=>{const[kop,tekst]=p.map(x=>x.replace(/\{([ntwa])\}/g,(_,k)=>({n,t:o.titel,w:en(o.wie||[]),a:o.aantal})[k]??''));return{kop,tekst,mood,taak:o.id||''}};
+  if(j?.soort==='proef')return[maak(PLUIM[j.alles?'proefalles':'proef'][0],'blij')];
+  const T=j?.taken||[];if(!T.length)return[maak(PLUIM.stil[0],'blij')];
+  const mood=t=>t.over===1?'streng':'blij',SOORT={eigen:['drie','morgen'],samen:['samen3','samen1'],ander:['ander3','ander1'],niemand:['niemand3','niemand1']};
+  if(T.length<=3)return T.map(t=>maak(kies(PLUIM[(SOORT[t.van]||SOORT.eigen)[t.over===1?1:0]],n+t.id+t.over),mood(t),t));
+  const r=T.slice(0,10).map(t=>`${t.over===1?'Morgen':'3 dagen'}: ${t.titel}${j.alles?` (${t.van==='niemand'?'nog niemand':en(t.wie||[])})`:''}`);if(T.length>10)r.push(`En nog ${T.length-10}.`);
+  return[{...maak(kies(PLUIM.meer,n+j.dag),mood(T[0]),{aantal:T.length}),tekst:r.join('\n')}]
 }
